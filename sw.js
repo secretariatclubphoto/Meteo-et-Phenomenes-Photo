@@ -1,7 +1,9 @@
-const CACHE_NAME = "meteo-photo-i2k-v1";
+const CACHE_NAME = "meteo-photo-i2k-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./Chrono.html",
+  "./DeciVisu.html",
   "./manifest.json"
 ];
 
@@ -26,7 +28,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(event.request.url);
 
-  // Open-Meteo : réseau prioritaire, repli sur le dernier relevé en cache si hors-ligne
   if (url.hostname.includes("api.open-meteo.com")) {
     event.respondWith(
       fetch(event.request)
@@ -40,7 +41,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Fichiers de l'application : réseau prioritaire pour refléter vos mises à jour GitHub
   event.respondWith(
     fetch(event.request)
       .then((response) => {
