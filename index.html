@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Météo & Phénomènes Photo - Photo Club Image 2000</title>
+
+  <!-- CONFIGURATION PWA & MOBILE -->
+  <meta name="theme-color" content="#0055a5">
+  <meta name="description" content="Prévisions météo, pollution lumineuse et 80 phénomènes photo pour les membres du Photo Club Image 2000.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Météo Photo I2K">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Importation exclusive de la police Oswald -->
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* RÈGLES STRICTES DE CHARTE GRAPHIQUE */
+    * {
+      box-sizing: border-box;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    html, body {
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      color: #1e293b;
+      -webkit-text-size-adjust: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Conteneur principal collé au body, pleine largeur, arrondi 12px, liseré bleu à gauche */
+    .main-container {
+      width: 100%;
+      margin: 0;
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      border-left: 8px solid #0055a5;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* En-tête du club */
+    .club-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .club-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0055a5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .club-subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .header-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Boutons d'accès vers DeciVisu.html et Chrono.html */
+    .btn-nav-Chrono,
+    .btn-nav-DeciVisu {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: 1px solid #0055a5;
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-nav-Chrono:hover,
+    .btn-nav-DeciVisu:hover {
+      background-color: #003d7a;
+    }
+
+    /* BANDEAU 1 : LOCALISATION */
+    .banner-location {
+      background-color: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .loc-single-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .loc-single-row {
+        flex-wrap: wrap;
+      }
+    }
+
+    .btn-action {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      min-height: 42px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .btn-action:hover {
+      background-color: #003d7a;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #1e293b;
+    }
+
+    .loc-input-gps {
+      flex: 1 1 180px;
+      min-width: 150px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .loc-select-spot {
+      flex: 1.4 1 240px;
+      min-width: 180px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .loc-status {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #0055a5;
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    /* BADGE POLLUTION LUMINEUSE (ÉCHELLE DE BORTLE) */
+    .bortle-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .bortle-good { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
+    .bortle-mod  { background-color: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .bortle-high { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* BANDEAU 2 : PRÉVISIONS 5 JOURS AVEC 4 CRÉNEAUX CLIQUABLES */
+    .banner-forecast {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .day-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      transition: all 0.2s;
+      position: relative;
+      min-width: 0;
+    }
+
+    .day-card.day-selected {
+      background: #f0f7ff;
+      border: 2px solid #0055a5;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.15);
+    }
+
+    .day-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0055a5;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+    }
+
+    .sun-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      background: #fffbeb;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      color: #b45309;
+      font-weight: 500;
+    }
+
+    /* Grille 2x2 pour Matin (Lever), Après-midi, Soirée (Coucher), Nuit */
+    .periods-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .slot-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 4px;
+      min-height: 58px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slot-box:hover {
+      border-color: #0055a5;
+      background: #eff6ff;
+    }
+
+    .slot-box.slot-active {
+      background: #0055a5;
+      color: #ffffff;
+      border-color: #0055a5;
+      box-shadow: 0 2px 5px rgba(0, 85, 165, 0.3);
+    }
+
+    .slot-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #64748b;
+      display: block;
+    }
+
+    .slot-box.slot-active .slot-title {
+      color: #dbeafe;
+    }
+
+    .slot-main {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .slot-details {
+      font-size: 0.7rem;
+      line-height: 1.25;
+      color: #475569;
+      font-weight: 400;
+    }
+
+    .slot-box.slot-active .slot-details {
+      color: #f1f5f9;
+    }
+
+    /* BARRE DE FILTRES AVANCÉE */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-filter {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #94a3b8;
+      border-radius: 20px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .btn-filter:hover {
+      border-color: #0055a5;
+      color: #0055a5;
+    }
+
+    .btn-filter.active-filter {
+      background-color: #0055a5;
+      color: #ffffff;
+      border-color: #0055a5;
+    }
+
+    .btn-calendar {
+      background-color: #0f766e;
+      color: #ffffff;
+      border: 1px solid #0f766e;
+      border-radius: 20px;
+      padding: 6px 14px;
+      min-height: 36px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      touch-action: manipulation;
+    }
+
+    .btn-calendar:hover {
+      background-color: #115e59;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      padding: 5px 12px;
+      min-height: 36px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      min-height: 38px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      min-width: 210px;
+    }
+
+    /* PETITE NOTE DISCRÈTE SUR LES PHÉNOMÈNES MASQUÉS PAR LA RÉGION */
+    .region-masked-note {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background-color: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .btn-toggle-masked {
+      background: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 10px;
+      min-height: 32px;
+      font-size: 0.8rem;
+      color: #0055a5;
+      cursor: pointer;
+      font-weight: 500;
+      touch-action: manipulation;
+    }
+
+    .btn-toggle-masked:hover {
+      background-color: #eff6ff;
+      border-color: #0055a5;
+    }
+
+    /* THÈMES & GRILLE DES PHÉNOMÈNES */
+    .theme-section {
+      margin-bottom: 22px;
+    }
+
+    .theme-header {
+      background-color: #0055a5;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phenomena-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .phenom-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #94a3b8;
+      border-radius: 6px;
+      padding: 10px 12px;
+      min-height: 54px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .phenom-card:hover {
+      background: #f8fafc;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      transform: translateX(2px);
+    }
+
+    .phenom-info {
+      padding-right: 8px;
+      min-width: 0;
+    }
+
+    .phenom-id {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .phenom-name {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #1e293b;
+      line-height: 1.25;
+      word-wrap: break-word;
+    }
+
+    .badge-unpredictable {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-dates {
+      display: block;
+      font-size: 0.75rem;
+      background: #eff6ff;
+      color: #0055a5;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      border: 1px solid #bfdbfe;
+      font-weight: 500;
+    }
+
+    .prob-badge {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      min-width: 54px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Couleurs selon probabilité */
+    .prob-high { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .border-high { border-left-color: #16a34a !important; }
+
+    .prob-med { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .border-med { border-left-color: #d97706 !important; }
+
+    .prob-low { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .border-low { border-left-color: #94a3b8 !important; }
+
+    /* FENÊTRE MODALE */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
+      border-left: 8px solid #0055a5;
+      padding: 20px 24px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.8rem;
+      line-height: 1;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      border: none;
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .modal-close:hover {
+      color: #0055a5;
+    }
+
+    .modal-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #0055a5;
+      margin: 0 0 6px 0;
+      padding-right: 36px;
+      line-height: 1.25;
+    }
+
+    .modal-theme {
+      font-size: 0.85rem;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-right: 36px;
+    }
+
+    .modal-photo-wrapper {
+      width: 100%;
+      height: 210px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #e2e8f0;
+      position: relative;
+      border: 1px solid #cbd5e1;
+    }
+
+    .modal-photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+      color: #ffffff;
+      font-size: 0.78rem;
+      padding: 12px 10px 5px 10px;
+      text-align: right;
+    }
+
+    .modal-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .modal-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 1rem;
+      color: #0055a5;
+      text-transform: uppercase;
+    }
+
+    .modal-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: #334155;
+      font-weight: 300;
+    }
+
+    .checklist-conditions {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .checklist-conditions li {
+      font-size: 0.95rem;
+      padding: 4px 0;
+      color: #1e293b;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .cond-met {
+      font-weight: 500;
+      color: #15803d;
+    }
+
+    .cond-unmet {
+      font-weight: 300;
+      color: #64748b;
+    }
+
+    /* TABLEAU DU CALENDRIER GLOBAL */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .cal-table th {
+      background-color: #0055a5;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+
+    .cal-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .cal-row {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .cal-row:hover {
+      background-color: #eff6ff;
+    }
+
+    .club-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* OPTIMISATION 100% SMARTPHONE (< 640px) */
+    @media (max-width: 640px) {
+      .main-container {
+        padding: 12px;
+        border-left-width: 5px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .club-title {
+        font-size: 1.25rem;
+      }
+
+      .club-subtitle {
+        font-size: 0.85rem;
+      }
+
+      .header-nav-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .btn-nav-Chrono,
+      .btn-nav-DeciVisu {
+        width: 100%;
+        text-align: center;
+        padding: 8px 8px;
+        font-size: 0.84rem;
+      }
+
+      .banner-location {
+        padding: 10px;
+      }
+
+      .loc-single-row > * {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      /* 16px évite le zoom automatique iOS Safari au focus */
+      .loc-input-gps,
+      .loc-select-spot,
+      .search-input {
+        font-size: 16px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .banner-forecast {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+      }
+
+      .filter-controls {
+        width: 100%;
+      }
+
+      .slider-group {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+
+      .slider-group input[type="range"] {
+        flex: 1;
+      }
+
+      .theme-header {
+        font-size: 1.02rem;
+        padding: 8px 10px;
+      }
+
+      .phenomena-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-overlay {
+        padding: 8px;
+      }
+
+      .modal-content {
+        padding: 16px 14px;
+        border-left-width: 5px;
+        border-radius: 10px;
+      }
+
+      .modal-title {
+        font-size: 1.2rem;
+      }
+
+      .modal-photo-wrapper {
+        height: 170px;
+      }
+
+      .cal-table th,
+      .cal-table td {
+        padding: 7px 6px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <!-- EN-TÊTE -->
+  <div class="club-header">
+    <div>
+      <h1 class="club-title">Photo Club Image 2000 — Prévisions Phénomènes Photo</h1>
+      <div class="club-subtitle">Complexe Sportif et Culturel d'Airbus Helicopters • Analyse Météo, Pollution Lumineuse & Optique (80 Phénomènes)</div>
+    </div>
+    <div class="header-nav-group">
+      <button class="btn-nav-back btn-nav-Chrono" onclick="goToChronoPage()">⏳ Frise Chrono</button>
+      <button class="btn-nav-back btn-nav-DeciVisu" onclick="goToDeciVisuPage()">📊 Grille Décisionnelle</button>
+    </div>
+  </div>
+
+  <!-- BANDEAU 1 : LOCALISATION -->
+  <div class="banner-location">
+    <div class="loc-single-row">
+      <button class="btn-action" onclick="useDeviceGPS()">📍 Ma position GPS</button>
+      <input type="text" id="gpsInput" class="loc-input-gps" placeholder="Ex: 43.4385, 5.2145 (Maps)">
+      <button class="btn-action btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
+      <select id="spotSelect" class="loc-select-spot" onchange="usePresetSpot()">
+        <option value="">-- Spots du coin (Provence / Étang / Côte) --</option>
+        <option value="43.4475,5.2289">Marignane / Vitrolles (Club Image 2000)</option>
+        <option value="43.4735,5.1580">Étang de Berre - Plage du Jaï</option>
+        <option value="43.3322,5.1667">Côte Bleue - Carry-le-Rouet / Niolon</option>
+        <option value="43.5263,5.5453">Montagne Sainte-Victoire (Aix)</option>
+        <option value="43.4526,4.4278">Camargue - Saintes-Maries-de-la-Mer</option>
+        <option value="43.2089,5.5398">Calanques de Cassis / Cap Canaille</option>
+        <option value="44.1739,5.2786">Mont Ventoux (Sommet - Haute altitude)</option>
+      </select>
+    </div>
+
+    <div class="loc-status" id="locStatus">
+      Initialisation sur Marignane / Étang de Berre (43.4475, 5.2289)...
+    </div>
+  </div>
+
+  <!-- BANDEAU 2 : PRÉVISIONS 5 JOURS (MATIN LEVER / APRÈS-MIDI / SOIRÉE COUCHER / NUIT CLIQUABLES) -->
+  <div class="banner-forecast" id="forecastBanner">
+    <!-- Généré dynamiquement par JS -->
+  </div>
+
+  <!-- BARRE DE FILTRE AVEC SLIDER %, BOUTONS RAPIDES ET BOUTON CALENDRIER -->
+  <div class="filter-bar">
+    <div>
+      <strong>Créneau actif :</strong> <span id="selectedDayLabel" style="color:#0055a5; font-weight:600;">Chargement instant T...</span>
+    </div>
+
+    <div class="filter-controls">
+      <button class="btn-filter active-filter" id="btnAll" onclick="setQuickFilter('all')">Tous</button>
+      <button class="btn-filter" id="btnUnpred" onclick="setQuickFilter('unpred')">🎲 Imprévisibles</button>
+      <button class="btn-filter" id="btn30" onclick="setQuickFilter('30')">≥ 30%</button>
+      <button class="btn-filter" id="btn70" onclick="setQuickFilter('70')">≥ 70%</button>
+      <button class="btn-calendar" onclick="openCalendarModal()">📅 Calendrier</button>
+
+      <div class="slider-group">
+        <label for="probSlider">Min :</label>
+        <input type="range" id="probSlider" min="0" max="100" value="0" oninput="onSliderChange(this.value)">
+        <strong id="sliderValLabel" style="color:#0055a5; min-width:34px;">0%</strong>
+      </div>
+
+      <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un phénomène..." onkeyup="renderPhenomena()">
+    </div>
+  </div>
+
+  <!-- NOTE DISCRÈTE SUR LES PHÉNOMÈNES MASQUÉS PAR LA RÉGION -->
+  <div class="region-masked-note" id="regionMaskedNote">
+    <span id="regionMaskedText">🌍 0 phénomène masqué dû à la région.</span>
+    <button class="btn-toggle-masked" id="btnToggleMasked" onclick="toggleShowRegionMasked()">Afficher quand même</button>
+  </div>
+
+  <!-- LISTE DES PHÉNOMÈNES TRIÉS PAR THÈMES -->
+  <div id="themesContainer">
+    <!-- Généré dynamiquement par JS -->
+  </div>
+
+  <!-- PIED DE PAGE -->
+  <div class="club-footer">
+    Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo en temps réel via Open-Meteo.
+  </div>
+</div>
+
+<!-- MODALE D'EXPLICATION, 4 DATES PRÉCISES, PHOTO, CONDITIONS CHECKBOX ET CONSEILS PHOTO -->
+<div class="modal-overlay" id="phenomModal" onclick="closeModalOnBg(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()" aria-label="Fermer">&times;</button>
+    <div class="modal-theme" id="modalTheme">Thème</div>
+    <h2 class="modal-title" id="modalTitle">#00 — Titre du phénomène</h2>
+    <div style="margin-bottom: 12px;">
+      <span id="modalProbBadge" class="prob-badge prob-high">0%</span>
+      <span id="modalUnpredTag" class="badge-unpredictable" style="display:none; margin-left:8px; font-size:0.85rem;">Phénomène Imprévisible / Opportuniste</span>
+    </div>
+
+    <!-- ENCART SPÉCIAL : 4 PROCHAINES DATES PRÉCISES SI EXISTANTES -->
+    <div class="modal-box" id="modalDatesBox" style="display:none; background:#eff6ff; border-color:#93c5fd;">
+      <h4>📅 Les 4 prochaines dates précises à retenir</h4>
+      <p id="modalDatesText" style="font-weight:500; color:#0055a5;"></p>
+    </div>
+
+    <!-- PHOTO ILLUSTRATIVE DU PHÉNOMÈNE -->
+    <div class="modal-photo-wrapper">
+      <img id="modalPhotoImg" src="" alt="Illustration du phénomène">
+      <div class="modal-photo-caption" id="modalPhotoCaption">Aperçu visuel de référence — Photo Club Image 2000</div>
+    </div>
+
+    <!-- CONDITIONS MÉTÉO SOUS FORME DE CASES À COCHER EMOJI -->
+    <div class="modal-box">
+      <h4>☑️ Conditions requises pour ce phénomène (Créneau sélectionné)</h4>
+      <ul class="checklist-conditions" id="modalChecklist">
+        <!-- Généré dynamiquement avec ✅ ou ⬜ -->
+      </ul>
+    </div>
+
+    <div class="modal-box">
+      <h4>🔬 Comment ce pourcentage est déterminé (Analyse Météo)</h4>
+      <p id="modalAlgoText">Explication technique simplifiée...</p>
+    </div>
+
+    <div class="modal-box">
+      <h4>📊 Relevés météo & pollution lumineuse sur le spot actif</h4>
+      <p id="modalWeatherData">Température, nuages, vent, humidité, Bortle...</p>
+    </div>
+
+    <div class="modal-box" style="border-left: 4px solid #0055a5;">
+      <h4>📷 Conseils Photo — Photo Club Image 2000</h4>
+      <p id="modalPhotoTips">Réglages recommandés, objectif, filtres...</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE DÉDIÉE AU CALENDRIER GLOBAL DES PHÉNOMÈNES DATÉS -->
+<div class="modal-overlay" id="calendarModal" onclick="closeCalendarModalOnBg(event)">
+  <div class="modal-content" style="max-width: 780px;">
+    <button class="modal-close" onclick="closeCalendarModal()" aria-label="Fermer">&times;</button>
+    <div class="modal-theme">Photo Club Image 2000 • Éphémérides & Événements Astronomiques</div>
+    <h2 class="modal-title">📅 Calendrier des Phénomènes à Dates Précises</h2>
+    <p style="font-size:0.9rem; color:#475569; margin-top:0;">Cliquez sur un événement pour ouvrir sa fiche détaillée, les conditions météo et les conseils photo.</p>
+    <div class="table-responsive">
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th style="width: 130px;">Date</th>
+            <th>Phénomène</th>
+            <th>Détails & Observation</th>
+          </tr>
+        </thead>
+        <tbody id="calendarTableBody">
+          <!-- Généré dynamiquement -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // URL de déploiement Web App Google Apps Script du Photo Club Image 2000
+  const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
+
+  // Navigation unifiée entre les pages (Google Apps Script ou GitHub Pages)
+  function navigateToGasPage(pageName) {
+    const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(url) {
+          const baseUrl = url || GAS_DEFAULT_EXEC_URL;
+          const separator = baseUrl.indexOf("?") !== -1 ? "&" : "?";
+          window.top.location.href = baseUrl + separator + "page=" + encodeURIComponent(pageName);
+        })
+        .withFailureHandler(function() {
+          window.top.location.href = fallbackUrl;
+        })
+        .getScriptUrl();
+    } else {
+      window.location.href = fallbackUrl;
+    }
+  }
+
+  function goToChronoPage() {
+    navigateToGasPage("Chrono");
+  }
+
+  function goToDeciVisuPage() {
+    navigateToGasPage("DeciVisu");
+  }
+
+  // État global
+  let currentLat = 43.4475;
+  let currentLon = 5.2289;
+  let currentLocationName = "Marignane / Vitrolles (Club Image 2000)";
+  let currentLightPollution = { bortle: 7, label: "Urbain / Périurbain", quality: "Élevée (Voie Lactée difficile)", badgeClass: "bortle-high", tip: "Privilégiez un filtre anti-pollution lumineuse (CLS/L-Pro) ou déplacez-vous vers la Sainte-Victoire, la Camargue ou le Mont Ventoux." };
+  let weatherDays = [];
+  let selectedDayIndex = 0;
+  let selectedSlotIndex = 0;
+  let initialInstantSlotIndex = 0;
+  let loadedLocalTimeStr = "";
+
+  // États des filtres
+  let minProbFilter = 0;
+  let onlyUnpredFilter = false;
+  let showRegionMasked = false;
+
+  // CALCUL DE LA DISTANCE GÉOGRAPHIQUE (KM) POUR ÉVALUATION POLLUTION LUMINEUSE
+  function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // ESTIMATION DE L'INDICE DE POLLUTION LUMINEUSE (ÉCHELLE DE BORTLE) SELON COORDONNÉES GPS
+  function estimateLightPollution(lat, lon) {
+    const urbanCenters = [
+      { name: "Paris", lat: 48.8566, lon: 2.3522, radius: 45, maxBortle: 9 },
+      { name: "Marseille", lat: 43.2965, lon: 5.3698, radius: 28, maxBortle: 8 },
+      { name: "Marignane / Vitrolles / Aéroport", lat: 43.4400, lon: 5.2200, radius: 14, maxBortle: 7 },
+      { name: "Aix-en-Provence", lat: 43.5297, lon: 5.4474, radius: 16, maxBortle: 7 },
+      { name: "Fos-sur-Mer / Martigues", lat: 43.4100, lon: 4.9800, radius: 15, maxBortle: 7 },
+      { name: "Toulon", lat: 43.1242, lon: 5.9280, radius: 20, maxBortle: 8 },
+      { name: "Nice / Côte d'Azur", lat: 43.7102, lon: 7.2620, radius: 25, maxBortle: 8 },
+      { name: "Lyon", lat: 45.7640, lon: 4.8357, radius: 30, maxBortle: 8 },
+      { name: "Montpellier", lat: 43.6108, lon: 3.8767, radius: 20, maxBortle: 7 },
+      { name: "Avignon", lat: 43.9493, lon: 4.8055, radius: 16, maxBortle: 7 }
+    ];
+
+    let bortle = 3;
+    urbanCenters.forEach(city => {
+      const dist = getDistanceKm(lat, lon, city.lat, city.lon);
+      if (dist < city.radius) {
+        const ratio = 1 - (dist / city.radius);
+        const estimated = Math.round(3 + (city.maxBortle - 3) * Math.pow(ratio, 0.7));
+        if (estimated > bortle) bortle = estimated;
+      }
+    });
+
+    if (getDistanceKm(lat, lon, 44.1739, 5.2786) < 12) bortle = 2;
+    if (getDistanceKm(lat, lon, 43.4526, 4.4278) < 18) bortle = 3;
+    if (getDistanceKm(lat, lon, 43.5263, 5.5453) < 6 && bortle > 5) bortle = 5;
+
+    if (bortle <= 3) {
+      return {
+        bortle: bortle,
+        label: `Bortle ${bortle} (Ciel noir / Rural)`,
+        quality: "Faible (Idéal Voie Lactée & Astro)",
+        badgeClass: "bortle-good",
+        tip: "Conditions excellentes pour l'astrophotographie, la Voie Lactée, l'airglow et les étoiles filantes sans filtre."
+      };
+    } else if (bortle <= 5) {
+      return {
+        bortle: bortle,
+        label: `Bortle ${bortle} (Ciel périurbain modéré)`,
+        quality: "Modérée (Voie Lactée visible au zénith)",
+        badgeClass: "bortle-mod",
+        tip: "Bonne visibilité vers le Sud/Zénith. Évitez de viser vers les halos urbains à l'horizon."
+      };
+    } else {
+      return {
+        bortle: bortle,
+        label: `Bortle ${bortle} (Zone urbaine / lumineuse)`,
+        quality: "Élevée (Voie Lactée masquée)",
+        badgeClass: "bortle-high",
+        tip: "Forte pollution lumineuse (halos industriels/urbains). Utilisez un filtre anti-pollution (CLS/L-Pro) ou éloignez-vous vers la Camargue, le Luberon ou le Ventoux."
+      };
+    }
+  }
+
+  // VÉRIFICATION SI UN PHÉNOMÈNE EST PHYSIQUEMENT POSSIBLE DANS LA RÉGION ACTUELLE
+  function isPhenomenonPossibleAtLocation(num, lat, lon) {
+    if (num === "05") {
+      return Math.abs(lat) >= 60;
+    }
+    if (num === "18") {
+      return (lat >= -21 && lat <= -14 && lon >= 135 && lon <= 143);
+    }
+    if (num === "76") {
+      const inFranceMetro = (lat >= 41 && lat <= 51.5 && lon >= -5.5 && lon <= 9.8);
+      return !inFranceMetro;
+    }
+    if (["37", "39", "42", "79"].includes(num)) {
+      const farInlandFrance = (lat >= 44.8 && lat <= 49.0 && lon >= 1.5 && lon <= 7.8);
+      return !farInlandFrance;
+    }
+    return true;
+  }
+
+  function toggleShowRegionMasked() {
+    showRegionMasked = !showRegionMasked;
+    renderPhenomena();
+  }
+
+  // CALENDRIER DES PHÉNOMÈNES À DATES PRÉCISES
+  const SCHEDULED_EVENTS = {
+    "05": [
+      { date: "2027-06-21", label: "21 juin 2027 (Solstice d'été Nord — Cercle Arctique)" },
+      { date: "2027-12-21", label: "21 décembre 2027 (Solstice d'été Sud — Antarctique)" },
+      { date: "2028-06-20", label: "20 juin 2028 (Solstice d'été Nord — Cercle Arctique)" },
+      { date: "2028-12-21", label: "21 décembre 2028 (Solstice d'été Sud — Antarctique)" }
+    ],
+    "17": [
+      { date: "2027-06-15", label: "15 juin au 15 juillet 2027 (Pic estival hémisphère Nord)" },
+      { date: "2028-06-15", label: "15 juin au 15 juillet 2028 (Pic estival hémisphère Nord)" },
+      { date: "2029-06-15", label: "15 juin au 15 juillet 2029 (Pic estival hémisphère Nord)" },
+      { date: "2030-06-15", label: "15 juin au 15 juillet 2030 (Pic estival hémisphère Nord)" }
+    ],
+    "44": [
+      { date: "2026-12-09", label: "9 décembre 2026 (Nouvelle Lune — Ciel d'hiver)" },
+      { date: "2027-05-06", label: "6 mai 2027 (Nouvelle Lune — Cœur de la Voie Lactée visible)" },
+      { date: "2027-06-04", label: "4 juin 2027 (Nouvelle Lune — Conditions optimales d'été)" },
+      { date: "2027-07-04", label: "4 juillet 2027 (Nouvelle Lune — Nuit noire estivale)" },
+      { date: "2027-08-02", label: "2 août 2027 (Nouvelle Lune — Arche complète)" }
+    ],
+    "46": [
+      { date: "2026-11-24", label: "24 novembre 2026 (Pleine Lune du Castor)" },
+      { date: "2026-12-24", label: "24 décembre 2026 (Superlune froide de décembre)" },
+      { date: "2027-01-22", label: "22 janvier 2027 (Pleine Lune du Loup)" },
+      { date: "2027-02-20", label: "20 février 2027 (Pleine Lune des Neiges)" },
+      { date: "2027-03-22", label: "22 mars 2027 (Pleine Lune de Printemps)" }
+    ],
+    "61": [
+      { date: "2026-12-13", label: "13-14 déc. 2026 (Géminides — jusqu'à 120 météores/h)" },
+      { date: "2027-01-03", label: "3-4 janv. 2027 (Quadrantides — pic très intense)" },
+      { date: "2027-04-22", label: "22-23 avr. 2027 (Lyrides)" },
+      { date: "2027-08-12", label: "12-13 août 2027 (Perséides — Nuit des étoiles)" },
+      { date: "2027-12-13", label: "13-14 déc. 2027 (Géminides)" }
+    ],
+    "62": [
+      { date: "2027-02-21", label: "21 février 2027 à 00h12 (Éclipse pénombrale visible en France)" },
+      { date: "2028-01-12", label: "12 janvier 2028 à 05h12 (Éclipse partielle visible en France)" },
+      { date: "2028-07-06", label: "6 juillet 2028 à 22h00 (Éclipse partielle visible en France)" },
+      { date: "2028-12-31", label: "31 décembre 2028 à 17h51 (Éclipse TOTALE visible en France)" }
+    ],
+    "63": [
+      { date: "2027-08-02", label: "2 août 2027 (Partielle en France ~55-75% / Totale en Espagne & Maroc)" },
+      { date: "2028-01-26", label: "26 janvier 2028 (Partielle en France / Annulaire en Espagne)" },
+      { date: "2030-06-01", label: "1er juin 2030 (Annulaire en Europe & Méditerranée)" },
+      { date: "2036-08-21", label: "21 août 2036 (Partielle importante en Europe)" }
+    ],
+    "70": [
+      { date: "2027-03-08", label: "8 mars 2027 (Le soir après le crépuscule — Nouvelle Lune)" },
+      { date: "2027-09-29", label: "29 septembre 2027 (Le matin avant l'aube — Nouvelle Lune)" },
+      { date: "2028-02-26", label: "26 février 2028 (Le soir après le crépuscule)" },
+      { date: "2028-09-18", label: "18 septembre 2028 (Le matin avant l'aube)" }
+    ]
+  };
+
+  function getNextDates(num, count) {
+    const list = SCHEDULED_EVENTS[num];
+    if (!list) return null;
+    const todayStr = new Date().toISOString().split("T")[0];
+    const upcoming = list.filter(ev => ev.date >= todayStr);
+    const chosen = upcoming.length >= count ? upcoming.slice(0, count) : list.slice(-count);
+    return chosen.map(ev => ev.label);
+  }
+
+  // PHOTOS ILLUSTRATIVES PAR THÈME ET PAR PHÉNOMÈNE SPÉCIFIQUE
+  const THEME_IMAGES = {
+    1: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+    2: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=800&q=80",
+    3: "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=800&q=80",
+    4: "https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?auto=format&fit=crop&w=800&q=80",
+    5: "https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=800&q=80",
+    6: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=80",
+    7: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80"
+  };
+
+  const SPECIFIC_IMAGES = {
+    "01": "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=800&q=80",
+    "02": "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=800&q=80",
+    "04": "https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=800&q=80",
+    "06": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80",
+    "07": "https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=800&q=80",
+    "09": "https://images.unsplash.com/photo-1594156596782-656c93e4d504?auto=format&fit=crop&w=800&q=80",
+    "13": "https://images.unsplash.com/photo-1517685352821-92cf88aee5a5?auto=format&fit=crop&w=800&q=80",
+    "21": "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=800&q=80",
+    "27": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80",
+    "29": "https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?auto=format&fit=crop&w=800&q=80",
+    "31": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80",
+    "35": "https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=800&q=80",
+    "42": "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=800&q=80",
+    "43": "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=800&q=80",
+    "44": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80",
+    "46": "https://images.unsplash.com/photo-1532693322450-2cb5c511067d?auto=format&fit=crop&w=800&q=80",
+    "51": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+    "58": "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=800&q=80",
+    "61": "https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?auto=format&fit=crop&w=800&q=80",
+    "62": "https://images.unsplash.com/photo-1509773896068-7fd415d91e2e?auto=format&fit=crop&w=800&q=80",
+    "63": "https://images.unsplash.com/photo-1506443432602-ac2fcd6f54e0?auto=format&fit=crop&w=800&q=80"
+  };
+
+  // BASE DE DONNÉES COMPLÈTE DES 7 THÈMES ET 80 PHÉNOMÈNES
+  const THEMES_DATA = [
+    {
+      id: 1,
+      title: "1. Lumière Solaire & Heures Magiques (10 phénomènes)",
+      items: [
+        { num: "02", name: "Coucher et lever de soleil flamboyants", unpred: false,
+          algo: "Calculé selon la couverture nuageuse haute/moyenne (idéal entre 30% et 75% pour accrocher la lumière) combinée à un ciel dégagé à l'horizon (nuages bas < 30%).",
+          photo: "Sous-exposez de -0.7 à -1 IL pour saturer les rouges et orangés sans cramer le soleil. Utilisez un filtre dégradé neutre (GND) pour équilibrer le premier plan." },
+        { num: "04", name: "Nuages crépusculaires (Rayons de Bouddha)", unpred: false,
+          algo: "Nécessite des nuages fragmentés (cumulus ou stratocumulus entre 35% et 80%) et une légère humidité ou brume en basse couche pour matérialiser les faisceaux lumineux.",
+          photo: "Visez légèrement à côté du soleil masqué par un nuage. Fermez le diaphragme (f/8 à f/11) pour garder du détail dans les rayons." },
+        { num: "05", name: "Soleil de minuit / Nuit blanche", unpred: false,
+          algo: "Dépend strictement de la latitude du lieu (> 60° Nord ou Sud) et de la période autour du solstice d'été (mai à juillet). Quasi nul en Provence (latitude ~43°).",
+          photo: "Uniquement observable lors de voyages photo nordiques (Norvège, Islande). Prévoir un trépied et un filtre ND léger pour des poses longues." },
+        { num: "06", name: "Heure bleue", unpred: false,
+          algo: "Se produit chaque jour ~20 à 40 min avant le lever et après le coucher du soleil. Le score augmente si le ciel est dégagé ou peu nuageux (< 40%) pour conserver un bleu profond.",
+          photo: "Trépied obligatoire ! Réglez la balance des blancs sur 'Tungstène' ou 3500K pour intensifier le bleu du ciel en contraste avec les lumières chaudes de la ville." },
+        { num: "51", name: "Heure dorée (Golden Hour)", unpred: false,
+          algo: "Dure environ 1h après le lever et 1h avant le coucher du soleil. Probabilité maximale lorsque la couverture nuageuse basse est faible (< 35%).",
+          photo: "Lumière douce, chaude et rasante idéale pour le portrait, le paysage et l'architecture. Privilégiez le contre-jour pour des contours dorés." },
+        { num: "52", name: "Direction & Hauteur du Soleil", unpred: false,
+          algo: "Calcul astronomique exact selon la latitude et la date. Plus la couverture nuageuse est faible, plus l'ombre portée et la direction solaire sont exploitables.",
+          photo: "Repérez l'axe du soleil avant votre sortie pour placer vos sujets en lumière latérale (relief) ou en silhouette." },
+        { num: "53", name: "Fotoscore / Fotocast (Indice qualité lumière)", unpred: false,
+          algo: "Indice synthétique combinant un taux idéal de nuages d'altitude (cirrus/altocumulus), une faible brume de pollution et une belle visibilité.",
+          photo: "Indice élevé = conditions exceptionnelles pour le paysage. Sortez le grand-angle et préparez vos compositions 45 minutes avant l'heure dorée." },
+        { num: "54", name: "Alpenglow (Ciel enflammé / Cime rosée)", unpred: false,
+          algo: "Nécessite des sommets ou reliefs dégagés à l'opposé du soleil (ex: Sainte-Victoire au coucher du soleil) et un horizon dégagé côté soleil (< 30% de nuages bas).",
+          photo: "Utilisez un téléobjectif (70-200mm) pour isoler la paroi rocheuse illuminée en rose/rouge alors que la vallée est déjà dans l'ombre." },
+        { num: "64", name: "Ceinture de Vénus & Ombre de la Terre", unpred: false,
+          algo: "Visible à l'opposé du soleil juste après le coucher ou avant le lever lorsque le ciel est très clair (< 20% de nuages) et l'air sec.",
+          photo: "Regardez à 180° du soleil : une bande rose surplombe une bande bleu-gris sombre. Un grand-angle ou un panorama permet de capturer l'arche complète." },
+        { num: "65", name: "Rayons anti-crépusculaires (Convergence des ombres)", unpred: false,
+          algo: "Se produit à l'opposé du soleil lorsque des nuages isolés bloquent les rayons rasants et que l'atmosphère est claire (visibilité > 15 km).",
+          photo: "Tournez le dos au soleil couchant : les rayons semblent converger vers un point opposé. Augmentez légèrement le contraste en post-traitement." }
+      ]
+    },
+    {
+      id: 2,
+      title: "2. Nuages & Dynamique Atmosphérique (12 phénomènes)",
+      items: [
+        { num: "13", name: "Nuages lenticulaires", unpred: false,
+          algo: "Se forment lorsque des vents forts en altitude (> 35 km/h) franchissent un relief (Sainte-Victoire, Alpilles, Ventoux) avec une humidité modérée.",
+          photo: "Souvent spectaculaires au lever ou coucher du soleil. Utilisez un téléobjectif moyen (50-135mm) pour isoler leur forme de soucoupe." },
+        { num: "14", name: "Nuages iridescents (nacrés)", unpred: true,
+          algo: "Phénomène optique imprévisible lié à la diffraction de la lumière sur des gouttelettes fines dans des nuages élevés (altocumulus/cirrocumulus) près du soleil.",
+          photo: "Masquez le soleil derrière un bâtiment ou un arbre pour ne pas éblouir le capteur, puis sous-exposez pour révéler les teintes pastel." },
+        { num: "15", name: "Nuages asperitas", unpred: true,
+          algo: "Ondulations chaotiques rares observées après un passage orageux ou lors d'une forte instabilité atmosphérique en moyenne altitude.",
+          photo: "Travaillez le contraste local (clarté / texture) en noir et blanc ou en couleur dramatique pour souligner l'aspect 'mer déchaînée' du ciel." },
+        { num: "16", name: "Nuages cirrus fibratus", unpred: false,
+          algo: "Évalué directement via le pourcentage de nuages hauts (> 6 km d'altitude) fourni par le modèle météo, avec un ciel bas dégagé.",
+          photo: "Excellents pour les poses longues (filé de nuages avec filtre ND1000) ou pour capturer les dernières lueurs rouges après le coucher du soleil." },
+        { num: "17", name: "Nuages noctilucents", unpred: false,
+          algo: "Nuages mésosphériques visibles uniquement en été (juin-juillet) au crépuscule profond, principalement aux latitudes > 48° Nord (rare dans le Sud).",
+          photo: "Pose longue de 2 à 8 secondes sur trépied, ouverture f/2.8 à f/4, ISO 400-800, environ 1h30 après le coucher du soleil." },
+        { num: "18", name: "Nuage Morning Glory", unpred: false,
+          algo: "Nuage rouleau tubulaire géant quasi exclusif au golfe de Carpentarie (Australie) en septembre-novembre. Probabilité quasi nulle en Europe.",
+          photo: "Demande un grand-angle (16-24mm) pour englober l'immense tube nuageux traversant l'horizon." },
+        { num: "19", name: "Nuages pyrocumulus", unpred: false,
+          algo: "Dépend des incendies majeurs ou activités volcaniques combinés à une atmosphère chaude, sèche et instable.",
+          photo: "Respectez strictement les consignes de sécurité. Téléobjectif recommandé pour photographier la colonne convective à distance." },
+        { num: "55", name: "Étagement des nuages (Bas / Moyens / Hauts)", unpred: false,
+          algo: "Analyse directe des trois couches nuageuses (0-3 km, 3-8 km, >8 km). Le score est élevé lorsque plusieurs étages cohabitent sans couvrir 100% du ciel.",
+          photo: "La superposition des étages donne une profondeur 3D naturelle à vos paysages. Privilégiez un cadrage avec 2/3 de ciel." },
+        { num: "66", name: "Nuages Kelvin-Helmholtz (Vagues de nuages)", unpred: true,
+          algo: "Nécessite un fort cisaillement de vent entre deux couches d'air de densités différentes. Très éphémère (quelques minutes).",
+          photo: "Ayez toujours un zoom prêt : ces vagues nuageuses se dissipent en moins de 10 minutes !" },
+        { num: "67", name: "Nuage Pileus (Écharpe nuageuse)", unpred: true,
+          algo: "Se forme au-dessus d'un cumulus bourgeonnant à croissance rapide lorsque l'air humide au-dessus est soulevé brusquement.",
+          photo: "Observez le sommet des gros cumulus convectifs en fin d'après-midi avec un téléobjectif." },
+        { num: "68", name: "Virga (Pluie évaporée avant le sol)", unpred: false,
+          algo: "Probable lorsque le modèle prévoit des précipitations en altitude mais que l'air au sol reste très sec (humidité < 45%).",
+          photo: "Les traînées obliques sous le nuage sont magnifiques en contre-jour ou éclairées par un soleil bas." },
+        { num: "73", name: "Cavum (Trou de virga / Fallstreak Hole)", unpred: true,
+          algo: "Apparaît dans une couche d'altocumulus surfondus (température négative en altitude) souvent déclenché par le passage d'un avion.",
+          photo: "Grand-angle nécessaire pour inclure le cercle parfait dans la nappe nuageuse et les cristaux de glace tombant au centre." }
+      ]
+    },
+    {
+      id: 3,
+      title: "3. Optique Atmosphérique & Halos (12 phénomènes)",
+      items: [
+        { num: "01", name: "Arc-en-ciel simple et double", unpred: true,
+          algo: "Calculé sur l'alternance d'averses de pluie et d'éclaircies (nuages fragmentés + pluie prévue) avec un soleil bas (< 42° de hauteur).",
+          photo: "Placez le soleil exactement dans votre dos. Utilisez un filtre polarisant circulaire (CPL) pour intensifier ou effacer l'arc selon votre choix." },
+        { num: "03", name: "Rayon vert", unpred: true,
+          algo: "Nécessite un horizon marin parfaitement dégagé (nuages bas < 10%, excellente visibilité) au moment précis où le bord supérieur du soleil disparaît.",
+          photo: "Téléobjectif (200-400mm), mode rafale rapide au dernier instant du coucher sur la mer (Côte Bleue / Marseille). Attention aux yeux !" },
+        { num: "20", name: "Piliers lumineux nocturnes (Light Pillars)", unpred: false,
+          algo: "Exige des températures très froides (< -5°C) avec présence de cristaux de glace en suspension et un vent très faible (< 10 km/h).",
+          photo: "Pose de quelques secondes sur trépied face aux éclairages urbains par grand froid." },
+        { num: "21", name: "Halos solaires ou lunaires", unpred: false,
+          algo: "Se forment par réfraction de la lumière à travers les cristaux de glace des cirrostratus (nuages hauts > 35% et nuages bas < 30%).",
+          photo: "Grand-angle indispensable (14-20mm) car le halo de 22° est immense. Cachez le soleil derrière un élément du décor." },
+        { num: "22", name: "Parhélies (Faux soleils)", unpred: false,
+          algo: "Mêmes conditions que les halos (nuages hauts glacés > 35%) avec un soleil bas sur l'horizon (< 25°).",
+          photo: "Repérez les deux taches lumineuses irisées à 22° à gauche et à droite du soleil. Sous-exposez pour garder les couleurs." },
+        { num: "23", name: "Gloire (Spectre de Brocken)", unpred: true,
+          algo: "Se produit en altitude (Sainte-Victoire, Ventoux) quand vous êtes au-dessus d'une mer de nuages ou du brouillard avec le soleil dans le dos.",
+          photo: "Placez-vous sur une crête dos au soleil : votre ombre entourée d'anneaux colorés apparaît sur le nuage en contrebas." },
+        { num: "24", name: "Mirage supérieur ou inférieur (Fata Morgana)", unpred: false,
+          algo: "Lié à une forte inversion thermique au-dessus d'une surface froide (mer) ou très chaude (bitume/sable en été) avec un vent faible.",
+          photo: "Téléobjectif puissant (300mm+) depuis le bord de mer pour observer la déformation des bateaux ou îles à l'horizon." },
+        { num: "25", name: "Piliers solaires (Sun Pillars)", unpred: false,
+          algo: "Colonne verticale lumineuse au-dessus du soleil couchant/levant due aux cristaux de glace en altitude (nuages hauts présents) et air froid.",
+          photo: "Cadrage vertical recommandé juste après le coucher du soleil." },
+        { num: "26", name: "Arc circumzénital", unpred: false,
+          algo: "Surnommé 'sourire dans le ciel', il apparaît très haut au-dessus du soleil lorsque des cirrus fins sont présents et que le soleil est bas (< 32°).",
+          photo: "Levez les yeux presque au zénith ! Ses couleurs sont plus pures que celles d'un arc-en-ciel." },
+        { num: "47", name: "Green Flash lunaire", unpred: true,
+          algo: "Identique au rayon vert solaire, mais au lever/coucher d'une pleine lune très brillante sur un horizon marin limpide.",
+          photo: "Téléobjectif lumineux, trépied rigide et montée en ISO (1600-3200) pour figer l'instant." },
+        { num: "50", name: "Arc-en-ciel de lune (Arc lunaire)", unpred: true,
+          algo: "Nécessite une lune quasi pleine, basse sur l'horizon, et une averse de pluie à l'opposé dans un ciel sombre.",
+          photo: "Pose longue (10 à 20s) à grande ouverture (f/2.8) pour révéler les couleurs invisibles à l'œil nu (qui le voit blanc)." },
+        { num: "77", name: "Arc de brouillard (Arc-en-ciel blanc / Fogbow)", unpred: true,
+          algo: "Se forme dans une nappe de brouillard peu épaisse traversée par le soleil dans votre dos (gouttelettes microscopiques ne séparant pas les couleurs).",
+          photo: "Grand-angle pour saisir cette arche fantomatique blanche, souvent observable le matin en Camargue ou près de l'Étang de Berre." }
+      ]
+    },
+    {
+      id: 4,
+      title: "4. Brumes, Brouillards & Rosée (8 phénomènes)",
+      items: [
+        { num: "27", name: "Mer de nuages", unpred: false,
+          algo: "Favorisée par une forte humidité au sol (> 85%), un vent très faible (< 12 km/h) et un ciel dégagé en altitude (inversion thermique nocturne).",
+          photo: "Montez sur un point haut (Sainte-Victoire, Étoile, Ventoux) avant le lever du soleil pour surplomber la nappe blanche." },
+        { num: "28", name: "Brouillard givrant", unpred: false,
+          algo: "Combinaison d'un brouillard épais (humidité > 90% ou code météo brouillard) et d'une température négative (< 0°C).",
+          photo: "Ambiance féerique garantie : chaque branche se couvre de glace. Protégez vos batteries du froid." },
+        { num: "29", name: "Brouillard matinal en forêt (Brume au sol)", unpred: false,
+          algo: "Calculé selon l'humidité matinale (> 85%), l'écart faible entre température et point de rosée, et un vent calme (< 10 km/h).",
+          photo: "Arrivez dès l'aube pour saisir les rayons du soleil perçant entre les arbres dans la brume." },
+        { num: "30", name: "Brume côtière (Brouillard d’advection)", unpred: false,
+          algo: "Se produit quand de l'air doux et humide passe au-dessus d'une mer encore fraîche (printemps) avec un léger vent marin.",
+          photo: "Idéal sur la Côte Bleue ou à Marseille pour isoler les phares, pontons et rochers dans une ambiance minimaliste." },
+        { num: "31", name: "Rosée matinale macroscopique", unpred: false,
+          algo: "Très probable après une nuit claire (refroidissement radiatif), un vent nul (< 8 km/h) et une humidité nocturne > 85%.",
+          photo: "Objectif macro (90mm ou 105mm) à ras du sol. Placez-vous à contre-jour pour transformer les gouttes en bokeh lumineux." },
+        { num: "58", name: "Sol mouillé & Reflets après la pluie", unpred: false,
+          algo: "Évalué selon les précipitations prévues suivies d'une baisse de la couverture nuageuse (éclaircies après l'averse).",
+          photo: "Baissez votre appareil au ras d'une flaque d'eau pour doubler l'architecture urbaine ou les lumières de l'heure bleue." },
+        { num: "59", name: "Choc thermique & Condensation optique", unpred: false,
+          algo: "Risque élevé lorsque l'écart de température entre l'intérieur (20°C) et l'extérieur dépasse 15°C avec forte humidité.",
+          photo: "Conseil matériel : placez votre boîtier dans un sac hermétique avant de rentrer au chaud pour éviter la buée sur les lentilles internes !" },
+        { num: "74", name: "Brouillard d'évaporation sur lac ou rivière", unpred: false,
+          algo: "Se forme au lever du jour quand l'air matinal est nettement plus froid que l'eau (Étang de Berre, Durance, Camargue) avec vent calme.",
+          photo: "Contre-jour matinal avec un téléobjectif pour compresser les volutes de vapeur s'élevant au-dessus de l'eau." }
+      ]
+    },
+    {
+      id: 5,
+      title: "5. Orages, Foudre & Ciels Menaçants (11 phénomènes)",
+      items: [
+        { num: "07", name: "Foudre intranuageuse et éclairs ramifiés", unpred: false,
+          algo: "Basé directement sur les codes orageux du modèle météo (WMO 95-99) et l'instabilité convective.",
+          photo: "Sécurité avant tout (restez en voiture ou sous abri). Trépied, cellule de déclenchement (ou poses de 10-15s de nuit), f/8, ISO 100." },
+        { num: "08", name: "Cumulonimbus arcus (Nuage rouleau)", unpred: false,
+          algo: "Associé aux fronts orageux actifs avec fortes rafales de vent (> 45 km/h) et précipitations intenses.",
+          photo: "Grand-angle (16-24mm) pour capturer l'arche menaçante à l'avant de l'orage avant l'arrivée de la pluie." },
+        { num: "09", name: "Nuage mammatus", unpred: false,
+          algo: "Se forme sous l'enclume d'un orage mature ou en fin d'épisode orageux, souvent spectaculaire en fin de journée.",
+          photo: "Utilisez un objectif standard (35-70mm) et exposez pour les hautes lumières afin de garder tout le modelé des poches nuageuses." },
+        { num: "10", name: "Foudre en boule", unpred: true,
+          algo: "Phénomène atmosphérique extrêmement rare et imprévisible observé lors d'orages violents.",
+          photo: "Impossible à planifier ; ne peut être capturé que par hasard lors d'une séquence vidéo ou pose longue d'orage." },
+        { num: "11", name: "Flashs orageux nocturnes", unpred: false,
+          algo: "Évalué selon l'activité orageuse prévue en soirée ou durant la nuit.",
+          photo: "Placez-vous sur un point haut dégagé (Côte Bleue, Vitrolles) face à l'orage lointain. Enchaînez les poses de 15 secondes." },
+        { num: "12", name: "Grêle de gros diamètre", unpred: false,
+          algo: "Déclenché uniquement lorsque le modèle météo signale des orages avec grêle (codes WMO 96/99).",
+          photo: "Mettez votre matériel et votre véhicule à l'abri ! Photographiez les grêlons au sol juste après l'averse avec un objet d'échelle." },
+        { num: "48", name: "Tornade classique", unpred: true,
+          algo: "Liée aux supercellules orageuses violentes avec fort cisaillement de vent. Rare en France, imprévisible localement.",
+          photo: "Distance de sécurité maximale obligatoire. Grand-angle pour documenter la structure complète du mésocyclone." },
+        { num: "49", name: "Red Sprites (Spectres rouges)", unpred: true,
+          algo: "Phénomènes lumineux transitoires (TLE) se produisant à 80 km d'altitude au-dessus d'orages très lointains (200-400 km) par ciel clair.",
+          photo: "Appareil très sensible (ISO 3200-6400), optique f/1.4 ou f/1.8, pointé au-dessus d'un orage lointain sous un ciel parfaitement noir." },
+        { num: "76", name: "Éclairs volcaniques", unpred: true,
+          algo: "Frottement des particules de cendres dans un panache volcanique en éruption (impossible en dehors des régions volcaniques actives).",
+          photo: "Pose longue sur trépied à distance sécurisée d'un volcan actif (ex: Etna, Stromboli)." },
+        { num: "78", name: "Ciel jaune / Lumière pré-orageuse", unpred: false,
+          algo: "Se produit en fin d'après-midi lorsqu'un mur d'orage sombre approche à l'est tandis que le soleil bas éclaire encore par l'ouest.",
+          photo: "Conservez la balance des blancs sur 'Lumière du jour' (5200K) pour ne pas neutraliser cette ambiance jaune/cuivrée irréelle." },
+        { num: "80", name: "Éclairs ascendants (Upward Lightning)", unpred: true,
+          algo: "Partent du sommet des tours ou antennes élevées vers le nuage d'orage lors d'orages actifs avec vent fort.",
+          photo: "Cadrez un point haut métallique ou une tour relais lors d'un passage orageux." }
+      ]
+    },
+    {
+      id: 6,
+      title: "6. Froid, Neige, Glace & Vent / Mer (17 phénomènes)",
+      items: [
+        { num: "32", name: "Tempête de neige (Blizzard)", unpred: false,
+          algo: "Chutes de neige prévues combinées à des rafales de vent > 50 km/h et des températures négatives.",
+          photo: "Vitesse d'obturation rapide (1/500s) pour figer les flocons, ou lente (1/15s) pour créer des traînées dynamiques." },
+        { num: "33", name: "Congères sculptées par le vent", unpred: false,
+          algo: "Nécessite une couche de neige au sol ou des chutes récentes soumises à un vent fort (> 40 km/h).",
+          photo: "Privilégiez la lumière rasante du matin ou du soir pour révéler les courbes et textures sculptées dans la neige." },
+        { num: "34", name: "Verglas / Pluie verglaçante", unpred: false,
+          algo: "Codes météo spécifiques de bruine ou pluie verglaçante (WMO 56, 57, 66, 67) avec température autour de 0°C.",
+          photo: "Détails graphiques et macro sur les branches et clôtures enrobées de glace transparente." },
+        { num: "35", name: "Gelée blanche", unpred: false,
+          algo: "Très probable lorsque la température minimale descend sous 1°C avec une humidité élevée (> 80%) et un vent faible.",
+          photo: "Idéal en sous-bois ou prairie avant que le soleil ne fasse fondre les cristaux." },
+        { num: "36", name: "Stalactites et cascades de glace", unpred: false,
+          algo: "Se forment après plusieurs jours consécutifs de gel (< 0°C) près des cascades ou parois rocheuses humides.",
+          photo: "Pose longue avec filtre ND pour flouter l'eau encore liquide au milieu de la glace figée." },
+        { num: "37", name: "Fumée de mer (Sea Smoke)", unpred: false,
+          algo: "Nécessite un air glacial (< -5°C) soufflant au-dessus d'une eau beaucoup plus douce (zones maritimes / côtières).",
+          photo: "Contre-jour au lever du soleil pour illuminer les volutes de vapeur." },
+        { num: "38", name: "Tempête de sable ou de poussière", unpred: false,
+          algo: "Vents très violents (> 65 km/h) sur sol sec et aride (Mistral noir / vents désertiques).",
+          photo: "Ne changez surtout pas d'objectif sur le terrain ! Protégez le boîtier dans une housse anti-pluie." },
+        { num: "39", name: "Trombes marines", unpred: true,
+          algo: "Se forment au large (Côte Bleue, baie de Marseille) sous des nuages convectifs instables avec une mer encore chaude (fin d'été / automne).",
+          photo: "Gardez un téléobjectif à portée de main lors des ciels de traîne actifs au-dessus de la mer." },
+        { num: "40", name: "Tourbillons de poussière (Dust Devils)", unpred: true,
+          algo: "Se déclenchent par temps très chaud (> 28°C), ensoleillé et vent faible sur sol sec (Crau, Camargue).",
+          photo: "Vitesse rapide (1/1000s) pour figer la colonne de poussière en mouvement." },
+        { num: "41", name: "Tourbillons de feuilles ou de neige", unpred: true,
+          algo: "Rafales tourbillonnantes locales (> 35 km/h) en automne (feuilles) ou hiver (neige poudreuse).",
+          photo: "Utilisez une vitesse modérée (1/60s) pour donner un léger flou de rotation aux feuilles." },
+        { num: "42", name: "Vagues géantes de tempête", unpred: false,
+          algo: "Calculé sur les vents forts et rafales (> 55 km/h) générant une forte houle sur le littoral.",
+          photo: "Téléobjectif (100-400mm) depuis la côte (Carry, Sausset, Marseille) pour compresser les vagues s'écrasant sur les rochers. Attention aux embruns salés !" },
+        { num: "56", name: "Brume de chaleur (Turbulence thermique)", unpred: false,
+          algo: "Forte chaleur (> 27°C) et fort ensoleillement provoquant une distorsion optique au-dessus du sol surchauffé.",
+          photo: "Évitez les prises de vue longue distance au téléobjectif l'après-midi, ou exploitez-la créativement pour un effet 'désert'." },
+        { num: "57", name: "Brume sèche & Poussière saharienne (Sirocco)", unpred: false,
+          algo: "Associée aux flux de secteur Sud/Sud-Est modérés à forts transportant du sable du Sahara en altitude.",
+          photo: "Donne une lumière ocre/jaune particulière et des couchers de soleil très diffus. Nettoyez votre lentille frontale au pinceau soufflant." },
+        { num: "60", name: "Vent moyen & Rafales", unpred: false,
+          algo: "Mesure directe du Mistral ou vent marin via les rafales maximales prévues (km/h).",
+          photo: "Lestez votre trépied avec votre sac photo et désactivez la stabilisation optique sur trépied." },
+        { num: "69", name: "Givre d’accrétion / Givre de vent (Rime ice)", unpred: false,
+          algo: "Se forme sur les sommets exposés (Ventoux, Sainte-Victoire) lorsque des nuages surfondus (< 0°C) sont poussés par un vent fort (> 35 km/h).",
+          photo: "Les plumes de glace pointent face au vent : parfait pour des compositions graphiques en grand-angle." },
+        { num: "75", name: "Fleurs de givre (Frost Flowers)", unpred: false,
+          algo: "Cristaux délicats poussant sur la glace fine ou les tiges de plantes humides par gel soudain (< -3°C) sans vent.",
+          photo: "Objectif macro au ras du sol tôt le matin avant le premier rayon de soleil." },
+        { num: "79", name: "Marée de tempête / Submersion marine", unpred: false,
+          algo: "Combinaison de fortes rafales de secteur Sud/Est (> 60 km/h) poussant la mer vers les côtes basses (Camargue, plages).",
+          photo: "Grand-angle pour montrer l'envahissement des digues et front de mer, en restant toujours en sécurité." }
+      ]
+    },
+    {
+      id: 7,
+      title: "7. Ciel Nocturne, Lune & Astronomie (10 phénomènes)",
+      items: [
+        { num: "43", name: "Aurores boréales et australes", unpred: false,
+          algo: "Dépend de l'activité géomagnétique solaire (indice Kp). En Provence (43°N), nécessite un ciel dégagé (< 25% nuages) et une tempête solaire majeure (Kp ≥ 7).",
+          photo: "Grand-angle lumineux (14-24mm f/1.4 à f/2.8), mise au point manuelle à l'infini, ISO 1600-3200, pose de 4 à 10 secondes." },
+        { num: "44", name: "Voie lactée avec aurore ou orage lointain", unpred: false,
+          algo: "Calculé sur un ciel nocturne dégagé (< 25% nuages), une phase lunaire favorable (nouvelle lune ou croissant) et la saison (printemps à automne).",
+          photo: "Règle des 500 (500 / focale = temps de pose max en secondes pour éviter le filé d'étoiles), f/2.8, ISO 3200, loin de la pollution lumineuse." },
+        { num: "45", name: "Givre nocturne sous clair de lune", unpred: false,
+          algo: "Température nocturne négative (< 0°C), ciel clair (< 25% nuages) et lune suffisamment brillante pour éclairer le paysage.",
+          photo: "Pose longue de 15 à 30 secondes sur trépied : le clair de lune agit comme un soleil nocturne sur le givre scintillant." },
+        { num: "46", name: "Lune rousse ou Superlune", unpred: false,
+          algo: "Calculé selon le cycle lunaire actuel (proche de la Pleine Lune) et un horizon dégagé (< 30% nuages bas) au lever de lune.",
+          photo: "Utilisez une application d'éphémérides pour aligner le lever de lune derrière un monument ou relief avec un téléobjectif (300-600mm)." },
+        { num: "61", name: "Pluies d’étoiles filantes (Essaims météoritiques)", unpred: false,
+          algo: "Croise les dates des grands essaims (Quadrantides janv., Lyrides avr., Perséides août, Géminides déc.) avec la couverture nuageuse nocturne.",
+          photo: "Mode intervallomètre en continu (poses de 15-20s à f/2.8, ISO 3200) pendant 1 à 2 heures, puis assemblage des clichés." },
+        { num: "62", name: "Éclipse de lune", unpred: false,
+          algo: "Événement astronomique rare à dates fixes (prochaines visibles en France : 21 fév. 2027, 12 janv. 2028, totale le 31 déc. 2028) nécessitant un ciel dégagé.",
+          photo: "Téléobjectif sur trépied. Pendant la totalité (lune cuivrée), augmentez les ISO (1600) et le temps de pose (1 à 2s)." },
+        { num: "63", name: "Éclipse de Soleil", unpred: false,
+          algo: "Événement astronomique rare à dates fixes (prochaines : 2 août 2027 et 26 janv. 2028 — partielles en France, totales/annulaires en Espagne).",
+          photo: "DANGER : Filtre solaire certifié ISO 12312-2 OBLIGATOIRE devant l'objectif (jamais derrière) sous peine de détruire le capteur et vos yeux." },
+        { num: "70", name: "Lumière zodiacale", unpred: false,
+          algo: "Cône lumineux diffus visible à l'ouest après le crépuscule (printemps) ou à l'est avant l'aube (automne) par nuit sans lune et ciel pur (< 15% nuages).",
+          photo: "Site sans pollution lumineuse, grand-angle f/2, pose 20s, ISO 3200." },
+        { num: "71", name: "Airglow (Lueur atmosphérique nocturne)", unpred: false,
+          algo: "Émission lumineuse naturelle (verte/rouge) de la haute atmosphère visible par nuit très noire sans lune et ciel dégagé (< 15% nuages).",
+          photo: "Apparaît sur les poses longues astro (20-30s, ISO 3200-6400) sous forme de bandes vertes ou pourpres dans le ciel." },
+        { num: "72", name: "STEVE (Ruban lumineux mauve)", unpred: true,
+          algo: "Phénomène sub-auroral rare prenant la forme d'un ruban mauve étroit accompagné d'une barrière verte, lors de forts orages magnétiques.",
+          photo: "Grand-angle lumineux, pose courte (4 à 8s) pour ne pas flouter la structure verticale verte." }
+      ]
+    }
+  ];
+
+  // INITIALISATION AU CHARGEMENT
+  window.onload = function() {
+    fetchWeatherData(currentLat, currentLon, currentLocationName);
+  };
+
+  // GESTION DES BOUTONS DE FILTRE ET DU SLIDER %
+  function setQuickFilter(mode) {
+    document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active-filter"));
+
+    if (mode === "all") {
+      document.getElementById("btnAll").classList.add("active-filter");
+      onlyUnpredFilter = false;
+      minProbFilter = 0;
+    } else if (mode === "unpred") {
+      document.getElementById("btnUnpred").classList.add("active-filter");
+      onlyUnpredFilter = true;
+      minProbFilter = 0;
+    } else if (mode === "30") {
+      document.getElementById("btn30").classList.add("active-filter");
+      onlyUnpredFilter = false;
+      minProbFilter = 30;
+    } else if (mode === "70") {
+      document.getElementById("btn70").classList.add("active-filter");
+      onlyUnpredFilter = false;
+      minProbFilter = 70;
+    }
+
+    document.getElementById("probSlider").value = minProbFilter;
+    document.getElementById("sliderValLabel").innerText = `${minProbFilter}%`;
+    renderPhenomena();
+  }
+
+  function onSliderChange(val) {
+    minProbFilter = parseInt(val, 10);
+    document.getElementById("sliderValLabel").innerText = `${minProbFilter}%`;
+    document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active-filter"));
+    if (minProbFilter === 0 && !onlyUnpredFilter) document.getElementById("btnAll").classList.add("active-filter");
+    if (minProbFilter === 30 && !onlyUnpredFilter) document.getElementById("btn30").classList.add("active-filter");
+    if (minProbFilter === 70 && !onlyUnpredFilter) document.getElementById("btn70").classList.add("active-filter");
+    renderPhenomena();
+  }
+
+  // OUVERTURE & FERMETURE DU CALENDRIER GLOBAL
+  function openCalendarModal() {
+    const tbody = document.getElementById("calendarTableBody");
+    tbody.innerHTML = "";
+    const todayStr = new Date().toISOString().split("T")[0];
+
+    let allEvents = [];
+    Object.keys(SCHEDULED_EVENTS).forEach(num => {
+      let foundTheme = null;
+      let foundItem = null;
+      THEMES_DATA.forEach(t => {
+        const it = t.items.find(i => i.num === num);
+        if (it) {
+          foundTheme = t;
+          foundItem = it;
+        }
+      });
+
+      if (foundItem) {
+        SCHEDULED_EVENTS[num].forEach(ev => {
+          if (ev.date >= todayStr) {
+            allEvents.push({
+              date: ev.date,
+              label: ev.label,
+              num: num,
+              name: foundItem.name,
+              themeId: foundTheme.id
+            });
+          }
+        });
+      }
+    });
+
+    allEvents.sort((a, b) => a.date.localeCompare(b.date));
+
+    allEvents.forEach(ev => {
+      const tr = document.createElement("tr");
+      tr.className = "cal-row";
+      tr.title = "Cliquer pour ouvrir la fiche photo détaillée";
+      tr.onclick = () => {
+        closeCalendarModal();
+        openModal(ev.themeId, ev.num);
+      };
+      const parts = ev.label.split("(");
+      const datePart = parts[0].trim();
+      const descPart = parts.length > 1 ? parts.slice(1).join("(").replace(/\)$/, "") : "";
+
+      tr.innerHTML = `
+        <td><strong style="color:#0055a5;">${datePart}</strong></td>
+        <td><span style="color:#64748b; font-size:0.8rem;">#${ev.num}</span> <strong>${ev.name}</strong></td>
+        <td>${descPart}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("calendarModal").style.display = "flex";
+  }
+
+  function closeCalendarModal() {
+    document.getElementById("calendarModal").style.display = "none";
+  }
+
+  function closeCalendarModalOnBg(e) {
+    if (e.target.id === "calendarModal") closeCalendarModal();
+  }
+
+  // 1. LOCALISATION VIA GPS APPAREIL
+  function useDeviceGPS() {
+    const status = document.getElementById("locStatus");
+    if (!navigator.geolocation) {
+      status.innerHTML = "❌ La géolocalisation n'est pas supportée par votre navigateur.";
+      return;
+    }
+    status.innerHTML = "⏳ Recherche de votre position GPS en cours...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(4);
+        const lon = pos.coords.longitude.toFixed(4);
+        document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+        document.getElementById("spotSelect").value = "";
+        fetchWeatherData(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
+      },
+      (err) => {
+        status.innerHTML = "⚠️ Accès GPS refusé ou indisponible. Utilisez les coordonnées Maps ou la liste.";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  // 2. LOCALISATION VIA COORDONNÉES MAPS
+  function useManualGPS() {
+    const raw = document.getElementById("gpsInput").value.trim();
+    const parts = raw.split(/[,;\s]+/);
+    if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) {
+      document.getElementById("locStatus").innerHTML = "⚠️ Format invalide. Copiez-collez depuis Google Maps (ex: 43.4475, 5.2289).";
+      return;
+    }
+    const lat = parseFloat(parts[0]).toFixed(4);
+    const lon = parseFloat(parts[1]).toFixed(4);
+    document.getElementById("spotSelect").value = "";
+    fetchWeatherData(lat, lon, `Coordonnées personnalisées (${lat}, ${lon})`);
+  }
+
+  // 3. LOCALISATION VIA LISTE DE SPOTS
+  function usePresetSpot() {
+    const sel = document.getElementById("spotSelect");
+    if (!sel.value) return;
+    const [lat, lon] = sel.value.split(",");
+    const label = sel.options[sel.selectedIndex].text;
+    document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+    fetchWeatherData(lat, lon, label);
+  }
+
+  // RÉCUPÉRATION MÉTÉO (API OPEN-METEO AVEC HEURE LOCALE ACTUELLE POUR INSTANT T)
+  async function fetchWeatherData(lat, lon, locName) {
+    currentLat = parseFloat(lat);
+    currentLon = parseFloat(lon);
+    currentLocationName = locName;
+    currentLightPollution = estimateLightPollution(currentLat, currentLon);
+
+    const status = document.getElementById("locStatus");
+    status.innerHTML = `⏳ Chargement des prévisions météo et astronomiques pour <strong>${locName}</strong>...`;
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,weather_code&timezone=auto&forecast_days=5`;
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      processWeather(data);
+      status.innerHTML = `
+        <span>✅ Spot actif : <strong>${locName}</strong> (Lat: ${lat} | Lon: ${lon}) • Heure locale : <strong>${loadedLocalTimeStr}</strong></span>
+        <span class="bortle-badge ${currentLightPollution.badgeClass}" title="${currentLightPollution.tip}">🌌 Pollution lumineuse : ${currentLightPollution.label}</span>
+      `;
+    } catch (error) {
+      status.innerHTML = "❌ Erreur de connexion aux données météo. Vérifiez votre accès internet.";
+      console.error(error);
+    }
+  }
+
+  // DÉTECTION DU CRÉNEAU CORRESPONDANT À L'INSTANT T DU CHARGEMENT
+  function detectCurrentSlotIndex(currentHour, sunriseHour, sunsetHour) {
+    if (currentHour >= (sunriseHour - 1) && currentHour <= (sunriseHour + 2)) {
+      return 0;
+    }
+    if (currentHour >= (sunsetHour - 2) && currentHour <= (sunsetHour + 1)) {
+      return 2;
+    }
+    if (currentHour > (sunriseHour + 2) && currentHour < (sunsetHour - 2)) {
+      return 1;
+    }
+    return 3;
+  }
+
+  // EXTRACTION D'UN CRÉNEAU HORAIRE CALÉ SUR LE LEVER (MATIN) ET LE COUCHER (SOIRÉE) DU SOLEIL
+  function buildSlotData(h, baseIdx, hoursList, slotName) {
+    let tempSum = 0, humSum = 0, windSum = 0, gustMax = 0, precipSum = 0;
+    let cLowSum = 0, cMidSum = 0, cHighSum = 0, cTotalSum = 0;
+    let repWmo = 0;
+
+    hoursList.forEach((hr) => {
+      const clampedHr = Math.min(23, Math.max(0, hr));
+      const i = baseIdx + clampedHr;
+      tempSum += h.temperature_2m[i] || 0;
+      humSum += h.relative_humidity_2m[i] || 50;
+      windSum += h.wind_speed_10m[i] || 0;
+      precipSum += h.precipitation[i] || 0;
+      cLowSum += h.cloud_cover_low[i] || 0;
+      cMidSum += h.cloud_cover_mid[i] || 0;
+      cHighSum += h.cloud_cover_high[i] || 0;
+      cTotalSum += h.cloud_cover[i] || 0;
+
+      const g = h.wind_gusts_10m[i] || 0;
+      if (g > gustMax) gustMax = g;
+
+      const w = h.weather_code[i] || 0;
+      if (w > repWmo) repWmo = w;
+    });
+
+    const n = hoursList.length;
+    return {
+      slotName: slotName,
+      temp: Math.round(tempSum / n),
+      humidity: Math.round(humSum / n),
+      windMean: Math.round(windSum / n),
+      gustMax: Math.round(gustMax),
+      precip: Math.round(precipSum * 10) / 10,
+      cloudLow: Math.round(cLowSum / n),
+      cloudMid: Math.round(cMidSum / n),
+      cloudHigh: Math.round(cHighSum / n),
+      cloudTotal: Math.round(cTotalSum / n),
+      wmo: repWmo
+    };
+  }
+
+  // TRAITEMENT DES DONNÉES SUR 5 JOURS + CALAGE AUTOMATIQUE SUR L'INSTANT T
+  function processWeather(data) {
+    weatherDays = [];
+    const d = data.daily;
+    const h = data.hourly;
+
+    let currentHour = new Date().getHours();
+    let currentMin = String(new Date().getMinutes()).padStart(2, "0");
+    if (data.current && data.current.time && data.current.time.includes("T")) {
+      const timePart = data.current.time.split("T")[1];
+      currentHour = parseInt(timePart.split(":")[0], 10);
+      currentMin = timePart.split(":")[1];
+    }
+    loadedLocalTimeStr = `${String(currentHour).padStart(2, "0")}:${currentMin}`;
+
+    for (let i = 0; i < 5; i++) {
+      const dateStr = d.time[i];
+      const baseIdx = i * 24;
+
+      const sunriseTime = d.sunrise[i].split("T")[1];
+      const sunsetTime = d.sunset[i].split("T")[1];
+
+      const sunriseHour = parseInt(sunriseTime.split(":")[0], 10);
+      const sunsetHour = parseInt(sunsetTime.split(":")[0], 10);
+
+      if (i === 0) {
+        initialInstantSlotIndex = detectCurrentSlotIndex(currentHour, sunriseHour, sunsetHour);
+      }
+
+      const morningHours = [sunriseHour - 1, sunriseHour, sunriseHour + 1, sunriseHour + 2];
+      const afternoonHours = [];
+      for (let hr = sunriseHour + 3; hr <= Math.max(sunriseHour + 4, sunsetHour - 3); hr++) {
+        afternoonHours.push(hr);
+      }
+      const eveningHours = [sunsetHour - 2, sunsetHour - 1, sunsetHour, sunsetHour + 1];
+      const nightHours = [0, 1, 2, 3, 4, 21, 22, 23];
+
+      const slots = [
+        buildSlotData(h, baseIdx, morningHours, `Matin (🌅 ${sunriseTime})`),
+        buildSlotData(h, baseIdx, afternoonHours, "Après-midi"),
+        buildSlotData(h, baseIdx, eveningHours, `Soirée (🌇 ${sunsetTime})`),
+        buildSlotData(h, baseIdx, nightHours, "Nuit")
+      ];
+
+      weatherDays.push({
+        date: dateStr,
+        label: formatDayLabel(dateStr, i),
+        sunrise: sunriseTime,
+        sunset: sunsetTime,
+        tempMin: Math.round(d.temperature_2m_min[i]),
+        tempMax: Math.round(d.temperature_2m_max[i]),
+        moonPhase: getMoonPhase(new Date(dateStr)),
+        slots: slots
+      });
+    }
+
+    selectedDayIndex = 0;
+    selectedSlotIndex = initialInstantSlotIndex;
+    renderForecastBanner();
+    renderPhenomena();
+  }
+
+  // AFFICHAGE DU BANDEAU 2 (5 JOURS x 4 CRÉNEAUX CLIQUABLES)
+  function renderForecastBanner() {
+    const container = document.getElementById("forecastBanner");
+    container.innerHTML = "";
+
+    weatherDays.forEach((day, dIdx) => {
+      const card = document.createElement("div");
+      card.className = `day-card ${dIdx === selectedDayIndex ? "day-selected" : ""}`;
+
+      let slotsHtml = "";
+      day.slots.forEach((slot, sIdx) => {
+        const isActive = (dIdx === selectedDayIndex && sIdx === selectedSlotIndex);
+        slotsHtml += `
+          <div class="slot-box ${isActive ? "slot-active" : ""}" onclick="selectSlot(${dIdx}, ${sIdx})" title="Cliquer pour calculer les phénomènes sur : ${day.label} — ${slot.slotName}">
+            <span class="slot-title">${slot.slotName}</span>
+            <div class="slot-main">${getWeatherIcon(slot.wmo)} ${slot.temp}°C</div>
+            <div class="slot-details">
+              💧 ${slot.humidity}%<br>
+              💨 ${slot.windMean} / 🌪️ ${slot.gustMax} km/h
+            </div>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="day-name">${day.label}</div>
+        <div class="sun-times">
+          <span>🌅 Lever ${day.sunrise}</span>
+          <span>🌇 Coucher ${day.sunset}</span>
+        </div>
+        <div class="periods-grid">
+          ${slotsHtml}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    const activeDay = weatherDays[selectedDayIndex];
+    const activeSlot = activeDay.slots[selectedSlotIndex];
+    const instantBadge = (selectedDayIndex === 0 && selectedSlotIndex === initialInstantSlotIndex)
+      ? ` • ⏱️ Instant T (${loadedLocalTimeStr})`
+      : "";
+    document.getElementById("selectedDayLabel").innerText = `${activeDay.label} — ${activeSlot.slotName}${instantBadge}`;
+  }
+
+  // SÉLECTION D'UN CRÉNEAU (MATIN / APRÈS-MIDI / SOIRÉE / NUIT)
+  function selectSlot(dayIdx, slotIdx) {
+    selectedDayIndex = dayIdx;
+    selectedSlotIndex = slotIdx;
+    renderForecastBanner();
+    renderPhenomena();
+  }
+
+  // ÉVALUATION DÉTAILLÉE DES CONDITIONS (POUR LES EMOJIS CASES À COCHER ✅ / ⬜)
+  function evaluatePhenomenonConditions(themeId, num, day, slot) {
+    const isStorm = slot.wmo >= 95;
+    const isRain = slot.precip > 0.5 || (slot.wmo >= 51 && slot.wmo <= 82);
+    const isSnow = (slot.wmo >= 71 && slot.wmo <= 77) || slot.wmo === 85 || slot.wmo === 86;
+    const isFog = slot.wmo === 45 || slot.wmo === 48;
+    const month = new Date(day.date).getMonth() + 1;
+    const isGoldenSlot = (selectedSlotIndex === 0 || selectedSlotIndex === 2);
+    const isNightSlot = (selectedSlotIndex === 2 || selectedSlotIndex === 3);
+
+    switch (themeId) {
+      case 1:
+        return [
+          { label: `Créneau solaire (Lever ${day.sunrise} ou Coucher ${day.sunset}, actif : ${slot.slotName})`, met: isGoldenSlot },
+          { label: `Horizon dégagé (Nuages bas < 35%, actuel : ${slot.cloudLow}%)`, met: slot.cloudLow < 35 },
+          { label: `Nuages hauts/moyens présents pour colorer le ciel (actuel : ${slot.cloudHigh + slot.cloudMid}%)`, met: (slot.cloudHigh + slot.cloudMid) >= 20 && (slot.cloudHigh + slot.cloudMid) <= 85 },
+          { label: `Absence de pluie sur le créneau (actuel : ${slot.precip} mm)`, met: slot.precip < 0.5 }
+        ];
+      case 2:
+        return [
+          { label: `Présence de nuages moyens ou hauts (Moyens ${slot.cloudMid}%, Hauts ${slot.cloudHigh}%)`, met: (slot.cloudMid + slot.cloudHigh) >= 25 },
+          { label: `Ciel bas non totalement bouché (Nuages bas < 75%, actuel : ${slot.cloudLow}%)`, met: slot.cloudLow < 75 },
+          { label: `Vent moyen suffisant en altitude/relief (≥ 20 km/h, actuel : ${slot.windMean} km/h)`, met: slot.windMean >= 20 },
+          { label: `Cisaillement / écart rafales notable (Rafales ${slot.gustMax} km/h)`, met: (slot.gustMax - slot.windMean) >= 12 }
+        ];
+      case 3:
+        return [
+          { label: `Présence de cristaux de glace en altitude (Nuages hauts ≥ 35%, actuel : ${slot.cloudHigh}%)`, met: slot.cloudHigh >= 35 },
+          { label: `Ciel bas suffisamment ouvert (< 40%, actuel : ${slot.cloudLow}%)`, met: slot.cloudLow < 40 },
+          { label: `Alternance averses / éclaircies (Pluie créneau : ${slot.precip} mm)`, met: isRain && slot.cloudLow < 75 },
+          { label: `Contraste thermique journalier marqué (Amplitude : ${day.tempMax - day.tempMin}°C)`, met: (day.tempMax - day.tempMin) >= 8 }
+        ];
+      case 4:
+        return [
+          { label: `Forte humidité sur le créneau (≥ 82%, actuel : ${slot.humidity}%)`, met: slot.humidity >= 82 },
+          { label: `Vent faible évitant la dispersion (< 15 km/h, actuel : ${slot.windMean} km/h)`, met: slot.windMean < 15 },
+          { label: `Signal de brouillard ou saturation détecté`, met: isFog || slot.humidity >= 90 },
+          { label: `Température fraîche propice à la condensation (≤ 10°C, actuel : ${slot.temp}°C)`, met: slot.temp <= 10 }
+        ];
+      case 5:
+        return [
+          { label: `Activité orageuse détectée sur le créneau (Code WMO : ${slot.wmo})`, met: isStorm },
+          { label: `Précipitations convectives actives (≥ 1.5 mm, actuel : ${slot.precip} mm)`, met: slot.precip >= 1.5 },
+          { label: `Fortes rafales de vent (≥ 40 km/h, actuel : ${slot.gustMax} km/h)`, met: slot.gustMax >= 40 },
+          { label: `Visibilité correcte sous base nuageuse (Nuages bas < 65%, actuel : ${slot.cloudLow}%)`, met: slot.cloudLow < 65 }
+        ];
+      case 6:
+        return [
+          { label: `Température froide ou proche du gel (≤ 1°C, actuel : ${slot.temp}°C)`, met: slot.temp <= 1 },
+          { label: `Précipitations neigeuses ou verglaçantes prévues`, met: isSnow || [56, 57, 66, 67].includes(slot.wmo) },
+          { label: `Vent soutenu ou tempétueux (Rafales ≥ 45 km/h, actuel : ${slot.gustMax} km/h)`, met: slot.gustMax >= 45 },
+          { label: `Condition thermique extrême (Froid < 0°C ou Chaleur > 27°C, actuel : ${slot.temp}°C)`, met: slot.temp < 0 || slot.temp > 27 }
+        ];
+      case 7:
+        return [
+          { label: `Créneau nocturne (Soirée après coucher ${day.sunset} ou Nuit, actif : ${slot.slotName})`, met: isNightSlot },
+          { label: `Ciel dégagé sur le créneau (Couverture totale < 25%, actuel : ${slot.cloudTotal}%)`, met: slot.cloudTotal < 25 },
+          { label: `Faible luminosité lunaire pour ciel profond (< 35%, actuel : ${Math.round(day.moonPhase * 100)}%)`, met: day.moonPhase < 0.35 },
+          { label: `Pollution lumineuse modérée à faible (Bortle ≤ 5, spot actuel : ${currentLightPollution.label})`, met: currentLightPollution.bortle <= 5 },
+          { label: `Période astronomique favorable (Voie lactée mars-oct. / Essaims août-déc.)`, met: (month >= 3 && month <= 10) || month === 12 }
+        ];
+      default:
+        return [];
+    }
+  }
+
+  // MOTEUR DE CALCUL DE PROBABILITÉ DES 80 PHÉNOMÈNES SELON LE CRÉNEAU ACTIF
+  function calculateProbability(num, day, slot) {
+    const isStorm = slot.wmo >= 95;
+    const isRain = slot.precip > 0.5 || (slot.wmo >= 51 && slot.wmo <= 82);
+    const isSnow = (slot.wmo >= 71 && slot.wmo <= 77) || slot.wmo === 85 || slot.wmo === 86;
+    const isFog = slot.wmo === 45 || slot.wmo === 48;
+    const clearHorizon = slot.cloudLow < 30;
+    const goodHighMidClouds = (slot.cloudHigh + slot.cloudMid) >= 25 && (slot.cloudHigh + slot.cloudMid) <= 85;
+    const month = new Date(day.date).getMonth() + 1;
+    const isGoldenSlot = (selectedSlotIndex === 0 || selectedSlotIndex === 2);
+    const isNightSlot = (selectedSlotIndex === 2 || selectedSlotIndex === 3);
+
+    let p = 5;
+
+    switch (num) {
+      case "02": p = (isGoldenSlot && clearHorizon) ? (goodHighMidClouds ? 88 : 55) : (clearHorizon ? 20 : 8); break;
+      case "04": p = (isGoldenSlot && slot.cloudMid >= 30 && slot.cloudMid <= 75 && slot.humidity > 65) ? 72 : 18; break;
+      case "05": p = (Math.abs(currentLat) >= 60 && (month >= 5 && month <= 7)) ? 95 : 0; break;
+      case "06": p = (isGoldenSlot && slot.cloudLow < 40) ? 92 : (slot.cloudLow < 40 ? 35 : 15); break;
+      case "51": p = (isGoldenSlot && slot.cloudLow < 35) ? 94 : (slot.cloudLow < 35 ? 30 : 12); break;
+      case "52": p = !isNightSlot ? (100 - Math.round(slot.cloudLow * 0.7)) : 5; break;
+      case "53": p = Math.min(98, Math.max(10, Math.round((100 - slot.cloudLow) * 0.6 + (goodHighMidClouds ? 35 : 10)))); break;
+      case "54": p = (isGoldenSlot && slot.cloudLow < 25 && slot.cloudMid < 40) ? 78 : 15; break;
+      case "64": p = (isGoldenSlot && slot.cloudLow < 20 && slot.cloudMid < 25) ? 82 : 12; break;
+      case "65": p = (isGoldenSlot && slot.cloudLow < 35 && slot.cloudMid >= 20 && slot.cloudMid <= 60) ? 60 : 12; break;
+
+      case "13": p = (slot.windMean >= 25 && slot.cloudMid >= 20) ? 68 : 15; break;
+      case "14": p = (!isNightSlot && slot.cloudMid >= 30 && slot.cloudMid <= 70 && slot.cloudLow < 30) ? 38 : 8; break;
+      case "15": p = isStorm ? 35 : 5; break;
+      case "16": p = Math.min(95, slot.cloudHigh); break;
+      case "17": p = (isNightSlot && currentLat > 47 && (month === 6 || month === 7) && slot.cloudTotal < 30) ? 38 : 2; break;
+      case "18": p = (currentLat <= -14 && currentLat >= -21 && currentLon >= 135 && currentLon <= 143) ? 60 : 0; break;
+      case "19": p = (slot.temp > 30 && slot.humidity < 35 && slot.windMean > 25) ? 22 : 2; break;
+      case "55":
+        const layers = (slot.cloudLow > 15 ? 1 : 0) + (slot.cloudMid > 15 ? 1 : 0) + (slot.cloudHigh > 15 ? 1 : 0);
+        p = layers === 3 ? 85 : (layers === 2 ? 55 : 20);
+        break;
+      case "66": p = (slot.gustMax - slot.windMean > 18 && slot.cloudMid > 25) ? 28 : 5; break;
+      case "67": p = (!isNightSlot && slot.temp > 23 && slot.cloudMid > 30 && !isRain) ? 28 : 5; break;
+      case "68": p = (slot.cloudMid > 50 && slot.humidity < 48 && slot.precip < 0.5) ? 62 : 15; break;
+      case "73": p = (slot.cloudMid >= 40 && slot.cloudMid <= 80 && slot.temp < 18) ? 22 : 5; break;
+
+      case "01": p = (!isNightSlot && isRain && slot.cloudLow < 75) ? 72 : (slot.precip > 0.1 ? 30 : 5); break;
+      case "03": p = (isGoldenSlot && slot.cloudLow < 12 && slot.humidity < 65) ? 38 : 4; break;
+      case "20": p = (isNightSlot && slot.temp < -5 && slot.windMean < 12) ? 48 : 0; break;
+      case "21": p = (slot.cloudHigh >= 40 && slot.cloudLow < 35) ? 76 : 15; break;
+      case "22": p = (!isNightSlot && slot.cloudHigh >= 35 && slot.cloudLow < 30) ? 68 : 10; break;
+      case "23": p = (!isNightSlot && (isFog || slot.cloudLow > 70)) ? 28 : 5; break;
+      case "24": p = ((day.tempMax - day.tempMin > 12) && slot.windMean < 16) ? 45 : 10; break;
+      case "25": p = (isGoldenSlot && slot.cloudHigh >= 35 && slot.temp < 6) ? 45 : 8; break;
+      case "26": p = (!isNightSlot && slot.cloudHigh >= 45 && slot.cloudLow < 25) ? 52 : 8; break;
+      case "47": p = (isNightSlot && day.moonPhase > 0.85 && slot.cloudLow < 10) ? 22 : 2; break;
+      case "50": p = (isNightSlot && day.moonPhase > 0.85 && isRain && slot.cloudTotal < 65) ? 35 : 2; break;
+      case "77": p = isFog ? 48 : (slot.humidity > 90 ? 22 : 5); break;
+
+      case "27": p = isFog ? 82 : ((slot.humidity > 86 && slot.windMean < 14 && slot.cloudHigh < 30) ? 65 : 12); break;
+      case "28": p = ((isFog || slot.humidity > 88) && slot.temp < 0) ? 78 : 0; break;
+      case "29": p = (selectedSlotIndex === 0 && (isFog || slot.humidity > 85) && slot.windMean < 12) ? 82 : (isFog ? 65 : 12); break;
+      case "30": p = (slot.humidity > 82 && slot.windMean >= 8 && slot.windMean <= 22 && (month >= 3 && month <= 6)) ? 58 : 15; break;
+      case "31": p = (selectedSlotIndex === 0 && slot.humidity > 80 && slot.windMean < 12 && !isRain) ? 88 : 20; break;
+      case "58": p = isRain ? 86 : (slot.precip > 0.1 ? 50 : 10); break;
+      case "59": p = (slot.temp < 6 && slot.humidity > 75) ? 82 : 15; break;
+      case "74": p = (selectedSlotIndex === 0 && slot.temp < 5 && slot.windMean < 12 && slot.humidity > 80) ? 68 : 10; break;
+
+      case "07": p = isStorm ? 88 : (slot.precip > 3 ? 35 : 5); break;
+      case "08": p = (isStorm && slot.gustMax > 45) ? 68 : 8; break;
+      case "09": p = isStorm ? 58 : (slot.precip > 2.5 ? 25 : 5); break;
+      case "10": p = isStorm ? 5 : 0; break;
+      case "11": p = (isNightSlot && isStorm) ? 85 : (isStorm ? 45 : 5); break;
+      case "12": p = (slot.wmo === 96 || slot.wmo === 99) ? 78 : (isStorm ? 25 : 2); break;
+      case "48": p = (isStorm && slot.gustMax > 75) ? 10 : 1; break;
+      case "49": p = (isNightSlot && slot.cloudTotal < 25 && isStorm) ? 18 : 2; break;
+      case "76": p = 0; break;
+      case "78": p = (selectedSlotIndex === 2 && isStorm && slot.cloudLow < 60) ? 65 : 10; break;
+      case "80": p = (isStorm && slot.windMean > 35) ? 32 : 3; break;
+
+      case "32": p = (isSnow && slot.windMean > 40) ? 82 : 0; break;
+      case "33": p = (isSnow && slot.windMean > 30) ? 72 : (slot.temp < 0 && slot.windMean > 35 ? 25 : 0); break;
+      case "34": p = ([56, 57, 66, 67].includes(slot.wmo)) ? 86 : ((isRain && slot.temp <= 0) ? 48 : 0); break;
+      case "35": p = (slot.temp <= 1 && slot.humidity > 78 && slot.windMean < 15) ? 82 : 5; break;
+      case "36": p = (day.tempMax < 0 && slot.temp < -4) ? 72 : 0; break;
+      case "37": p = (slot.temp < -6) ? 42 : 0; break;
+      case "38": p = (slot.gustMax > 70 && !isRain && slot.humidity < 40) ? 48 : 5; break;
+      case "39": p = (isStorm && (month >= 8 && month <= 11)) ? 26 : 4; break;
+      case "40": p = (selectedSlotIndex === 1 && slot.temp > 28 && slot.windMean < 18 && !isRain) ? 45 : 4; break;
+      case "41": p = (slot.gustMax > 40 && (month >= 10 || month <= 2)) ? 48 : 10; break;
+      case "42": p = slot.gustMax >= 65 ? 82 : (slot.gustMax >= 45 ? 48 : 10); break;
+      case "56": p = (selectedSlotIndex === 1 && slot.temp >= 27 && slot.cloudLow < 30) ? 84 : 8; break;
+      case "57": p = (slot.windMean > 22 && slot.humidity < 45 && slot.temp > 18) ? 42 : 10; break;
+      case "60": p = Math.min(98, Math.round(slot.gustMax * 1.2)); break;
+      case "69": p = (slot.temp < -1 && slot.windMean > 30 && slot.humidity > 85) ? 68 : 0; break;
+      case "75": p = (selectedSlotIndex === 0 && slot.temp < -3 && slot.windMean < 10 && slot.humidity > 85) ? 58 : 0; break;
+      case "79": p = slot.gustMax >= 70 ? 68 : (slot.gustMax >= 55 ? 32 : 5); break;
+
+      case "43": p = (isNightSlot && currentLat > 58 && slot.cloudTotal < 30) ? 58 : (isNightSlot && slot.cloudTotal < 25 ? 5 : 1); break;
+      case "44": p = (isNightSlot && slot.cloudTotal < 25 && day.moonPhase < 0.35 && (month >= 3 && month <= 10)) ? 88 : (isNightSlot && slot.cloudTotal < 30 ? 32 : 3); break;
+      case "45": p = (isNightSlot && slot.temp < 0 && slot.cloudTotal < 25 && day.moonPhase > 0.65) ? 78 : 4; break;
+      case "46": p = (isNightSlot && day.moonPhase > 0.88 && slot.cloudLow < 30) ? 88 : (day.moonPhase > 0.75 ? 40 : 10); break;
+      case "61":
+        const isMeteorPeak = (month === 8 && new Date(day.date).getDate() >= 10 && new Date(day.date).getDate() <= 15) ||
+                             (month === 12 && new Date(day.date).getDate() >= 12 && new Date(day.date).getDate() <= 16);
+        p = (isNightSlot && slot.cloudTotal < 25) ? (isMeteorPeak ? 88 : 28) : 4;
+        break;
+      case "62": p = (isNightSlot && day.moonPhase > 0.95 && slot.cloudTotal < 25) ? 10 : 0; break;
+      case "63": p = (!isNightSlot && day.moonPhase < 0.05 && slot.cloudLow < 25) ? 10 : 0; break;
+      case "70": p = (isNightSlot && slot.cloudTotal < 15 && day.moonPhase < 0.25 && (month === 2 || month === 3 || month === 9 || month === 10)) ? 68 : 8; break;
+      case "71": p = (isNightSlot && slot.cloudTotal < 15 && day.moonPhase < 0.25) ? 55 : 6; break;
+      case "72": p = (isNightSlot && slot.cloudTotal < 20) ? 4 : 1; break;
+    }
+
+    return Math.min(99, Math.max(0, Math.round(p)));
+  }
+
+  // AFFICHAGE DES 7 THÈMES ET DES CARTES PHÉNOMÈNES (AVEC MASQUAGE RÉGIONAL + NOTE DISCRÈTE)
+  function renderPhenomena() {
+    const container = document.getElementById("themesContainer");
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const day = weatherDays[selectedDayIndex];
+    const slot = day.slots[selectedSlotIndex];
+
+    let totalRegionImpossible = 0;
+    THEMES_DATA.forEach(theme => {
+      theme.items.forEach(item => {
+        if (!isPhenomenonPossibleAtLocation(item.num, currentLat, currentLon)) {
+          totalRegionImpossible++;
+        }
+      });
+    });
+
+    const noteEl = document.getElementById("regionMaskedNote");
+    if (totalRegionImpossible > 0) {
+      noteEl.style.display = "flex";
+      document.getElementById("regionMaskedText").innerHTML = showRegionMasked
+        ? `🌍 <strong>${totalRegionImpossible} phénomène(s)</strong> hors région actuellement affichés (${currentLocationName}).`
+        : `🌍 <strong>${totalRegionImpossible} phénomène(s) masqué(s)</strong> car physiquement impossibles dans cette région (${currentLocationName}).`;
+      document.getElementById("btnToggleMasked").innerText = showRegionMasked
+        ? "Masquer hors région"
+        : "Afficher quand même";
+    } else {
+      noteEl.style.display = "none";
+    }
+
+    container.innerHTML = "";
+
+    THEMES_DATA.forEach((theme) => {
+      const filteredItems = theme.items.filter((item) => {
+        const possibleHere = isPhenomenonPossibleAtLocation(item.num, currentLat, currentLon);
+        if (!possibleHere && !showRegionMasked) return false;
+
+        const prob = calculateProbability(item.num, day, slot);
+        const matchText = item.name.toLowerCase().includes(search) || item.num.includes(search);
+        const matchProb = prob >= minProbFilter;
+        const matchUnpred = !onlyUnpredFilter || item.unpred === true;
+        return matchText && matchProb && matchUnpred;
+      });
+
+      if (filteredItems.length === 0) return;
+
+      const section = document.createElement("div");
+      section.className = "theme-section";
+
+      let cardsHtml = "";
+      filteredItems.forEach((item) => {
+        const prob = calculateProbability(item.num, day, slot);
+        const singleNextDate = getNextDates(item.num, 1);
+
+        let badgeClass = "prob-low";
+        let borderClass = "border-low";
+        if (prob >= 60) {
+          badgeClass = "prob-high";
+          borderClass = "border-high";
+        } else if (prob >= 30) {
+          badgeClass = "prob-med";
+          borderClass = "border-med";
+        }
+
+        const datesHtml = singleNextDate
+          ? `<span class="badge-dates">📅 Prochaine date : ${singleNextDate[0]}</span>`
+          : "";
+
+        cardsHtml += `
+          <div class="phenom-card ${borderClass}" onclick="openModal(${theme.id}, '${item.num}')">
+            <div class="phenom-info">
+              <div class="phenom-id">#${item.num}</div>
+              <div class="phenom-name">${item.name}</div>
+              ${item.unpred ? '<span class="badge-unpredictable">Imprévisible</span>' : ''}
+              ${datesHtml}
+            </div>
+            <div class="prob-badge ${badgeClass}">${prob}%</div>
+          </div>
+        `;
+      });
+
+      section.innerHTML = `
+        <div class="theme-header">
+          <span>${theme.title}</span>
+          <span style="font-size:0.85rem; font-weight:400; white-space:nowrap;">${filteredItems.length} affiché(s)</span>
+        </div>
+        <div class="phenomena-grid">${cardsHtml}</div>
+      `;
+
+      container.appendChild(section);
+    });
+
+    if (container.innerHTML === "") {
+      container.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">Aucun phénomène ne correspond à vos critères pour <strong>${day.label} — ${slot.slotName}</strong>.</div>`;
+    }
+  }
+
+  // OUVERTURE DE LA MODALE DÉTAILLÉE (4 DATES PRÉCISES + PHOTO + CHECKLIST EMOJIS + POLLUTION LUMINEUSE)
+  function openModal(themeId, num) {
+    const theme = THEMES_DATA.find(t => t.id === themeId);
+    const item = theme.items.find(i => i.num === num);
+    const day = weatherDays[selectedDayIndex];
+    const slot = day.slots[selectedSlotIndex];
+    const prob = calculateProbability(item.num, day, slot);
+
+    document.getElementById("modalTheme").innerText = theme.title;
+    document.getElementById("modalTitle").innerText = `#${item.num} — ${item.name}`;
+
+    const badge = document.getElementById("modalProbBadge");
+    badge.innerText = `${prob}% de probabilité (${slot.slotName})`;
+    badge.className = `prob-badge ${prob >= 60 ? 'prob-high' : (prob >= 30 ? 'prob-med' : 'prob-low')}`;
+
+    document.getElementById("modalUnpredTag").style.display = item.unpred ? "inline-block" : "none";
+
+    const nextFourDates = getNextDates(item.num, 4);
+    const datesBox = document.getElementById("modalDatesBox");
+    if (nextFourDates) {
+      datesBox.style.display = "block";
+      const emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣"];
+      document.getElementById("modalDatesText").innerHTML = nextFourDates
+        .map((dText, idx) => `${emojis[idx] || "•"} ${dText}`)
+        .join("<br>");
+    } else {
+      datesBox.style.display = "none";
+    }
+
+    const photoEl = document.getElementById("modalPhotoImg");
+    const photoUrl = SPECIFIC_IMAGES[item.num] || THEME_IMAGES[themeId];
+    photoEl.onerror = function() {
+      if (this.src !== THEME_IMAGES[themeId]) {
+        this.src = THEME_IMAGES[themeId];
+      }
+    };
+    photoEl.src = photoUrl;
+    document.getElementById("modalPhotoCaption").innerText = `Référence visuelle : ${item.name} — Photo Club Image 2000`;
+
+    const conditions = evaluatePhenomenonConditions(themeId, item.num, day, slot);
+    const checklistEl = document.getElementById("modalChecklist");
+    checklistEl.innerHTML = "";
+    conditions.forEach(c => {
+      const li = document.createElement("li");
+      li.className = c.met ? "cond-met" : "cond-unmet";
+      li.innerHTML = `<span>${c.met ? "✅" : "⬜"}</span> <span>${c.label}</span>`;
+      checklistEl.appendChild(li);
+    });
+
+    document.getElementById("modalAlgoText").innerText = item.algo;
+    document.getElementById("modalPhotoTips").innerText = (themeId === 7)
+      ? `${item.photo} — 💡 Info ciel nocturne sur ce spot (${currentLightPollution.label}) : ${currentLightPollution.tip}`
+      : item.photo;
+
+    document.getElementById("modalWeatherData").innerHTML = `
+      <strong>Spot :</strong> ${currentLocationName} • <strong>Créneau :</strong> ${day.label} — ${slot.slotName}<br>
+      <strong>Éphémérides :</strong> Lever du soleil à ${day.sunrise} • Coucher du soleil à ${day.sunset}<br>
+      <strong>Température créneau :</strong> ${slot.temp}°C (Journée : ${day.tempMin}°C à ${day.tempMax}°C) • <strong>Humidité :</strong> ${slot.humidity}%<br>
+      <strong>Vent moyen :</strong> ${slot.windMean} km/h • <strong>Rafales max :</strong> ${slot.gustMax} km/h<br>
+      <strong>Nuages :</strong> Bas ${slot.cloudLow}% | Moyens ${slot.cloudMid}% | Hauts ${slot.cloudHigh}% • <strong>Pluie :</strong> ${slot.precip} mm • <strong>Lune :</strong> ${Math.round(day.moonPhase * 100)}%<br>
+      <strong>🌌 Pollution lumineuse :</strong> ${currentLightPollution.label} — <em>${currentLightPollution.quality}</em>
+    `;
+
+    document.getElementById("phenomModal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("phenomModal").style.display = "none";
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target.id === "phenomModal") closeModal();
+  }
+
+  // UTILITAIRES DATE, ICÔNES & LUNE
+  function formatDayLabel(dateStr, index) {
+    const d = new Date(dateStr);
+    const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    if (index === 0) return `Aujourd'hui (${d.getDate()} ${months[d.getMonth()]})`;
+    if (index === 1) return `Demain (${d.getDate()} ${months[d.getMonth()]})`;
+    return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
+  function getWeatherIcon(code) {
+    if (code === 0) return "☀️";
+    if (code <= 3) return "⛅";
+    if (code === 45 || code === 48) return "🌫️";
+    if (code <= 67) return "🌧️";
+    if (code <= 77) return "❄️";
+    if (code <= 82) return "🌦️";
+    if (code >= 95) return "⛈️";
+    return "☁️";
+  }
+
+  function getMoonPhase(date) {
+    const lp = 2551443;
+    const now = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 22, 0, 0);
+    const newMoon = new Date(1970, 0, 7, 20, 35, 0);
+    const phase = ((now.getTime() - newMoon.getTime()) / 1000) % lp;
+    const age = phase / lp;
+    return 1 - Math.abs(age - 0.5) * 2;
+  }
+
+  // ENREGISTREMENT DU SERVICE WORKER POUR INSTALLATION PWA
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(function(err) {
+          console.warn("Service Worker non enregistré :", err);
+        });
+    });
+  }
+</script>
+
+</body>
+</html>
