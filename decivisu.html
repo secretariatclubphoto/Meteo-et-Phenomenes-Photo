@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Grille Décisionnelle Météo & Terrain - Photo Club Image 2000</title>
+
+  <!-- CONFIGURATION PWA & MOBILE -->
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Météo Photo I2K">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    html, body {
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      color: #1e293b;
+      -webkit-text-size-adjust: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .main-container {
+      width: 100%;
+      margin: 0;
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      border-left: 8px solid #0055a5;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* EN-TÊTE */
+    .club-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .club-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0055a5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .club-subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .header-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: 1px solid #0055a5;
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-nav:hover {
+      background-color: #003d7a;
+    }
+
+    /* BANDEAU LOCALISATION */
+    .banner-location {
+      background-color: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .loc-single-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .loc-single-row {
+        flex-wrap: wrap;
+      }
+    }
+
+    .btn-action {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      min-height: 42px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+    }
+
+    .loc-input-gps,
+    .loc-select-spot {
+      flex: 1 1 200px;
+      min-width: 150px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .loc-status {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #0055a5;
+      margin-top: 8px;
+    }
+
+    /* SÉLECTEUR JOUR + CRÉNEAU */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .slot-selectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .select-control {
+      padding: 7px 12px;
+      min-height: 40px;
+      border: 1px solid #0055a5;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0055a5;
+      background: #ffffff;
+    }
+
+    .status-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-status-filter {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 20px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-status-filter.active {
+      background: #0055a5;
+      color: #ffffff;
+      border-color: #0055a5;
+    }
+
+    /* RÉSUMÉ MÉTÉO DU CRÉNEAU */
+    .slot-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .summary-pill {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .summary-pill span {
+      display: block;
+      font-size: 0.78rem;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .summary-pill strong {
+      font-size: 1.05rem;
+      color: #0055a5;
+    }
+
+    /* GRILLE DÉCISIONNELLE DES PRATIQUES PHOTO */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .deci-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 6px solid #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .deci-card.status-go   { border-left-color: #16a34a; }
+    .deci-card.status-warn { border-left-color: #d97706; }
+    .deci-card.status-nogo { border-left-color: #dc2626; }
+
+    .deci-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .deci-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .deci-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-go   { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-warn { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .badge-nogo { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .deci-criteria {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.88rem;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .deci-gear {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      color: #0055a5;
+      line-height: 1.35;
+    }
+
+    .club-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* ADAPTATION 100% SMARTPHONE (< 640px) */
+    @media (max-width: 640px) {
+      .main-container {
+        padding: 12px;
+        border-left-width: 5px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .club-title {
+        font-size: 1.25rem;
+      }
+
+      .club-subtitle {
+        font-size: 0.85rem;
+      }
+
+      .header-nav-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .btn-nav {
+        width: 100%;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.84rem;
+      }
+
+      .loc-single-row > * {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .loc-input-gps,
+      .loc-select-spot,
+      .select-control {
+        font-size: 16px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .controls-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .slot-selectors {
+        width: 100%;
+      }
+
+      .decision-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <!-- EN-TÊTE -->
+  <div class="club-header">
+    <div>
+      <h1 class="club-title">Photo Club Image 2000 — Grille Décisionnelle Terrain</h1>
+      <div class="club-subtitle">Aide à la décision Go / Vigilance / No-Go par discipline photographique & réglages conseillés</div>
+    </div>
+    <div class="header-nav-group">
+      <button class="btn-nav" onclick="navigateToPage('Index')">🏠 80 Phénomènes</button>
+      <button class="btn-nav" onclick="navigateToPage('Chrono')">⏳ Frise Chrono</button>
+    </div>
+  </div>
+
+  <!-- BANDEAU LOCALISATION SYNCHRONISÉ -->
+  <div class="banner-location">
+    <div class="loc-single-row">
+      <button class="btn-action" onclick="useDeviceGPS()">📍 Ma position GPS</button>
+      <input type="text" id="gpsInput" class="loc-input-gps" placeholder="Ex: 43.4385, 5.2145 (Maps)">
+      <button class="btn-action btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
+      <select id="spotSelect" class="loc-select-spot" onchange="usePresetSpot()">
+        <option value="">-- Spots du coin (Provence / Étang / Côte) --</option>
+        <option value="43.4475,5.2289">Marignane / Vitrolles (Club Image 2000)</option>
+        <option value="43.4735,5.1580">Étang de Berre - Plage du Jaï</option>
+        <option value="43.3322,5.1667">Côte Bleue - Carry-le-Rouet / Niolon</option>
+        <option value="43.5263,5.5453">Montagne Sainte-Victoire (Aix)</option>
+        <option value="43.4526,4.4278">Camargue - Saintes-Maries-de-la-Mer</option>
+        <option value="43.2089,5.5398">Calanques de Cassis / Cap Canaille</option>
+        <option value="44.1739,5.2786">Mont Ventoux (Sommet - Haute altitude)</option>
+      </select>
+    </div>
+    <div class="loc-status" id="locStatus">Chargement du spot actif...</div>
+  </div>
+
+  <!-- SÉLECTEUR DE CRÉNEAU & FILTRES GO / NO-GO -->
+  <div class="controls-panel">
+    <div class="slot-selectors">
+      <select id="daySelect" class="select-control" onchange="onSlotSelectChange()"></select>
+      <select id="slotSelect" class="select-control" onchange="onSlotSelectChange()">
+        <option value="0">🌅 Matin (Lever du soleil)</option>
+        <option value="1">☀️ Après-midi</option>
+        <option value="2">🌇 Soirée (Coucher du soleil)</option>
+        <option value="3">🌌 Nuit</option>
+      </select>
+    </div>
+
+    <div class="status-filters">
+      <button class="btn-status-filter active" id="fAll" onclick="setStatusFilter('all')">Toutes (10)</button>
+      <button class="btn-status-filter" id="fGo" onclick="setStatusFilter('go')">🟢 Uniquement GO</button>
+      <button class="btn-status-filter" id="fWarn" onclick="setStatusFilter('warn')">🟠 GO + Vigilance</button>
+    </div>
+  </div>
+
+  <!-- RÉSUMÉ DES PARAMÈTRES DU CRÉNEAU -->
+  <div class="slot-summary-strip" id="slotSummaryStrip"></div>
+
+  <!-- GRILLE DES 10 PRATIQUES PHOTO -->
+  <div class="decision-grid" id="decisionGrid"></div>
+
+  <div class="club-footer">
+    Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo en temps réel via Open-Meteo.
+  </div>
+</div>
+
+<script>
+  const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
+  const STORAGE_KEY = "pc_i2k_active_spot";
+
+  let currentLat = 43.4475;
+  let currentLon = 5.2289;
+  let currentLocationName = "Marignane / Vitrolles (Club Image 2000)";
+  let weatherDays = [];
+  let statusFilter = "all";
+
+  function navigateToPage(pageName) {
+    const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
+      google.script.run
+        .withSuccessHandler(function(url) {
+          const baseUrl = url || GAS_DEFAULT_EXEC_URL;
+          const sep = baseUrl.indexOf("?") !== -1 ? "&" : "?";
+          window.top.location.href = baseUrl + sep + "page=" + encodeURIComponent(pageName);
+        })
+        .withFailureHandler(function() {
+          window.top.location.href = fallbackUrl;
+        })
+        .getScriptUrl();
+    } else {
+      window.location.href = targetFile;
+    }
+  }
+
+  function saveSpot(lat, lon, name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: parseFloat(lat), lon: parseFloat(lon), name }));
+    } catch (e) {}
+  }
+
+  function loadSavedSpot() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lon)) {
+          currentLat = parsed.lat;
+          currentLon = parsed.lon;
+          currentLocationName = parsed.name || `${currentLat}, ${currentLon}`;
+          document.getElementById("gpsInput").value = `${currentLat}, ${currentLon}`;
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.onload = function() {
+    loadSavedSpot();
+    fetchDecisionWeather(currentLat, currentLon, currentLocationName);
+  };
+
+  function useDeviceGPS() {
+    const status = document.getElementById("locStatus");
+    if (!navigator.geolocation) {
+      status.innerHTML = "❌ Géolocalisation non supportée.";
+      return;
+    }
+    status.innerHTML = "⏳ Recherche de votre position GPS...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(4);
+        const lon = pos.coords.longitude.toFixed(4);
+        document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+        document.getElementById("spotSelect").value = "";
+        fetchDecisionWeather(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
+      },
+      () => {
+        status.innerHTML = "⚠️ Accès GPS refusé. Utilisez les coordonnées ou la liste.";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function useManualGPS() {
+    const raw = document.getElementById("gpsInput").value.trim();
+    const parts = raw.split(/[,;\s]+/);
+    if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) {
+      document.getElementById("locStatus").innerHTML = "⚠️ Format invalide (ex: 43.4475, 5.2289).";
+      return;
+    }
+    const lat = parseFloat(parts[0]).toFixed(4);
+    const lon = parseFloat(parts[1]).toFixed(4);
+    document.getElementById("spotSelect").value = "";
+    fetchDecisionWeather(lat, lon, `Coordonnées personnalisées (${lat}, ${lon})`);
+  }
+
+  function usePresetSpot() {
+    const sel = document.getElementById("spotSelect");
+    if (!sel.value) return;
+    const [lat, lon] = sel.value.split(",");
+    const label = sel.options[sel.selectedIndex].text;
+    document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+    fetchDecisionWeather(lat, lon, label);
+  }
+
+  function setStatusFilter(mode) {
+    statusFilter = mode;
+    document.querySelectorAll(".btn-status-filter").forEach(b => b.classList.remove("active"));
+    if (mode === "all") document.getElementById("fAll").classList.add("active");
+    if (mode === "go") document.getElementById("fGo").classList.add("active");
+    if (mode === "warn") document.getElementById("fWarn").classList.add("active");
+    renderDecisionGrid();
+  }
+
+  function onSlotSelectChange() {
+    renderDecisionGrid();
+  }
+
+  async function fetchDecisionWeather(lat, lon, locName) {
+    currentLat = parseFloat(lat);
+    currentLon = parseFloat(lon);
+    currentLocationName = locName;
+    saveSpot(currentLat, currentLon, locName);
+
+    const status = document.getElementById("locStatus");
+    status.innerHTML = `⏳ Analyse décisionnelle pour <strong>${locName}</strong>...`;
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&daily=sunrise,sunset,temperature_2m_min,temperature_2m_max&hourly=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,weather_code&timezone=auto&forecast_days=5`;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      buildWeatherDays(data);
+      status.innerHTML = `✅ Spot actif : <strong>${locName}</strong> (${lat}, ${lon})`;
+      renderDecisionGrid();
+    } catch (e) {
+      status.innerHTML = "❌ Erreur de chargement des données météo.";
+    }
+  }
+
+  function buildSlot(h, baseIdx, hoursList) {
+    let t = 0, hum = 0, w = 0, gMax = 0, p = 0, cL = 0, cM = 0, cH = 0, cT = 0, wmo = 0;
+    hoursList.forEach(hr => {
+      const i = baseIdx + Math.min(23, Math.max(0, hr));
+      t += h.temperature_2m[i] || 0;
+      hum += h.relative_humidity_2m[i] || 50;
+      w += h.wind_speed_10m[i] || 0;
+      p += h.precipitation[i] || 0;
+      cL += h.cloud_cover_low[i] || 0;
+      cM += h.cloud_cover_mid[i] || 0;
+      cH += h.cloud_cover_high[i] || 0;
+      cT += h.cloud_cover[i] || 0;
+      if ((h.wind_gusts_10m[i] || 0) > gMax) gMax = h.wind_gusts_10m[i];
+      if ((h.weather_code[i] || 0) > wmo) wmo = h.weather_code[i];
+    });
+    const n = hoursList.length;
+    return {
+      temp: Math.round(t / n),
+      humidity: Math.round(hum / n),
+      wind: Math.round(w / n),
+      gust: Math.round(gMax),
+      precip: Math.round(p * 10) / 10,
+      cLow: Math.round(cL / n),
+      cMid: Math.round(cM / n),
+      cHigh: Math.round(cH / n),
+      cTot: Math.round(cT / n),
+      wmo
+    };
+  }
+
+  function buildWeatherDays(data) {
+    weatherDays = [];
+    const d = data.daily;
+    const h = data.hourly;
+    const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+    const daySelect = document.getElementById("daySelect");
+    daySelect.innerHTML = "";
+
+    let curHour = new Date().getHours();
+    if (data.current && data.current.time && data.current.time.includes("T")) {
+      curHour = parseInt(data.current.time.split("T")[1].split(":")[0], 10);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const dt = new Date(d.time[i]);
+      const label = i === 0
+        ? `Aujourd'hui (${dt.getDate()} ${months[dt.getMonth()]})`
+        : i === 1
+        ? `Demain (${dt.getDate()} ${months[dt.getMonth()]})`
+        : `${days[dt.getDay()]} ${dt.getDate()} ${months[dt.getMonth()]}`;
+
+      const sr = d.sunrise[i].split("T")[1];
+      const ss = d.sunset[i].split("T")[1];
+      const srH = parseInt(sr.split(":")[0], 10);
+      const ssH = parseInt(ss.split(":")[0], 10);
+
+      if (i === 0) {
+        let autoSlot = 3;
+        if (curHour >= srH - 1 && curHour <= srH + 2) autoSlot = 0;
+        else if (curHour > srH + 2 && curHour < ssH - 2) autoSlot = 1;
+        else if (curHour >= ssH - 2 && curHour <= ssH + 1) autoSlot = 2;
+        document.getElementById("slotSelect").value = String(autoSlot);
+      }
+
+      const aftHours = [];
+      for (let hr = srH + 3; hr <= Math.max(srH + 4, ssH - 3); hr++) aftHours.push(hr);
+
+      weatherDays.push({
+        label,
+        sunrise: sr,
+        sunset: ss,
+        moon: getMoonPhase(dt),
+        slots: [
+          buildSlot(h, i * 24, [srH - 1, srH, srH + 1, srH + 2]),
+          buildSlot(h, i * 24, aftHours),
+          buildSlot(h, i * 24, [ssH - 2, ssH - 1, ssH, ssH + 1]),
+          buildSlot(h, i * 24, [0, 1, 2, 3, 4, 21, 22, 23])
+        ]
+      });
+
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.text = label;
+      daySelect.appendChild(opt);
+    }
+  }
+
+  function getMoonPhase(date) {
+    const lp = 2551443;
+    const now = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 22, 0, 0);
+    const newMoon = new Date(1970, 0, 7, 20, 35, 0);
+    const age = (((now.getTime() - newMoon.getTime()) / 1000) % lp) / lp;
+    return 1 - Math.abs(age - 0.5) * 2;
+  }
+
+  function evaluateDisciplines(day, slot, slotIdx) {
+    const isGolden = (slotIdx === 0 || slotIdx === 2);
+    const isNight = (slotIdx === 2 || slotIdx === 3);
+    const isStorm = slot.wmo >= 95;
+    const isRain = slot.precip > 0.5 || (slot.wmo >= 51 && slot.wmo <= 82);
+
+    const disciplines = [
+      {
+        title: "1. Paysage & Heure Dorée",
+        score: (isGolden && slot.cLow < 35 && !isRain) ? 90 : (slot.cLow < 45 && !isRain ? 55 : 20),
+        criteria: [
+          `${isGolden ? "✅" : "⚠️"} Créneau solaire (Lever ${day.sunrise} / Coucher ${day.sunset})`,
+          `${slot.cLow < 35 ? "✅" : "❌"} Horizon dégagé (Nuages bas : ${slot.cLow}%)`,
+          `${(slot.cHigh + slot.cMid) >= 20 ? "✅" : "⚠️"} Nuages d'altitude pour les couleurs (${slot.cHigh + slot.cMid}%)`
+        ],
+        gear: "Grand-angle 16-35mm, filtre dégradé GND 0.9, trépied, sous-exposition -0.7 IL."
+      },
+      {
+        title: "2. Heure Bleue & Architecture Nocturne",
+        score: (isGolden && slot.cLow < 40 && slot.gust < 45) ? 88 : (slot.cLow < 45 ? 50 : 22),
+        criteria: [
+          `${isGolden ? "✅" : "⚠️"} Fenêtre crépusculaire active`,
+          `${slot.cLow < 40 ? "✅" : "❌"} Ciel dégagé pour bleu profond (${slot.cLow}% bas)`,
+          `${slot.gust < 45 ? "✅" : "⚠️"} Stabilité trépied (Rafales : ${slot.gust} km/h)`
+        ],
+        gear: "Trépied lesté, télécommande/retardateur 2s, Balance des Blancs 3400K, f/8, ISO 100."
+      },
+      {
+        title: "3. Astrophotographie & Voie Lactée",
+        score: (isNight && slot.cTot < 20 && day.moon < 0.35) ? 92 : (isNight && slot.cTot < 35 ? 48 : 10),
+        criteria: [
+          `${isNight ? "✅" : "❌"} Créneau nocturne`,
+          `${slot.cTot < 20 ? "✅" : "❌"} Ciel pur (< 20% nuages, actuel : ${slot.cTot}%)`,
+          `${day.moon < 0.35 ? "✅" : "⚠️"} Lune discrète (${Math.round(day.moon * 100)}%)`
+        ],
+        gear: "14-24mm f/1.4-f/2.8, mise au point infini manuelle, règle des 500, ISO 3200. Spot conseillé : Camargue ou Ventoux."
+      },
+      {
+        title: "4. Macro & Rosée Matinale",
+        score: (slotIdx === 0 && slot.humidity >= 80 && slot.wind < 14 && !isRain) ? 90 : (slot.wind < 18 && !isRain ? 52 : 18),
+        criteria: [
+          `${slotIdx === 0 ? "✅" : "⚠️"} Aube / Matinée fraîche`,
+          `${slot.humidity >= 80 ? "✅" : "⚠️"} Humidité propice à la rosée (${slot.humidity}%)`,
+          `${slot.wind < 14 ? "✅" : "❌"} Vent calme évitant le flou de bougé (${slot.wind} km/h)`
+        ],
+        gear: "Objectif Macro 90/105mm, diffuseur, vitesse ≥ 1/250s, contre-jour rasant."
+      },
+      {
+        title: "5. Bord de Mer, Vagues & Pose Longue ND",
+        score: (!isRain && slot.cLow < 70) ? (slot.gust >= 45 ? 85 : 72) : 30,
+        criteria: [
+          `${slot.gust >= 45 ? "✅" : "⚠️"} Dynamique houle / embruns (Rafales : ${slot.gust} km/h)`,
+          `${!isRain ? "✅" : "❌"} Absence de pluie sur la lentille (${slot.precip} mm)`,
+          `${slot.cHigh > 20 ? "✅" : "⚠️"} Nuages d'altitude pour filé ND (${slot.cHigh}%)`
+        ],
+        gear: "Filtre ND1000 + Polarisant CPL, chiffon microfibre (embruns), Côte Bleue / Carry."
+      },
+      {
+        title: "6. Brume au Sol & Mer de Nuages",
+        score: (slotIdx === 0 && slot.humidity >= 85 && slot.wind < 12) ? 88 : (slot.humidity >= 82 ? 48 : 12),
+        criteria: [
+          `${slot.humidity >= 85 ? "✅" : "❌"} Saturation humidité (${slot.humidity}%)`,
+          `${slot.wind < 12 ? "✅" : "❌"} Vent très faible (< 12 km/h, actuel : ${slot.wind} km/h)`,
+          `${slot.cHigh < 35 ? "✅" : "⚠️"} Refroidissement nocturne clair`
+        ],
+        gear: "Point haut (Sainte-Victoire, Ventoux) avant le lever du soleil, téléobjectif 70-200mm."
+      },
+      {
+        title: "7. Orages & Chasse à la Foudre",
+        score: isStorm ? 90 : (slot.precip > 2.5 ? 45 : 8),
+        criteria: [
+          `${isStorm ? "✅" : "❌"} Activité orageuse prévue (Code WMO : ${slot.wmo})`,
+          `${slot.cLow < 75 ? "✅" : "⚠️"} Visibilité sous la base nuageuse (${slot.cLow}%)`,
+          `⚠️ Sécurité : rester à l'abri en véhicule`
+        ],
+        gear: "Trépied, cellule de déclenchement ou poses 10-15s de nuit, f/8, ISO 100, housse anti-pluie."
+      },
+      {
+        title: "8. Animalier & Affût (Camargue / Étang)",
+        score: (!isRain && slot.gust < 45 && (slotIdx === 0 || slotIdx === 2)) ? 86 : (!isRain && slot.gust < 55 ? 58 : 22),
+        criteria: [
+          `${(slotIdx === 0 || slotIdx === 2) ? "✅" : "⚠️"} Heure d'activité faune & lumière douce`,
+          `${slot.gust < 45 ? "✅" : "❌"} Vent modéré pour stabilité téléobjectif (${slot.gust} km/h)`,
+          `${!isRain ? "✅" : "❌"} Temps sec (${slot.precip} mm)`
+        ],
+        gear: "Téléobjectif 100-500mm / 150-600mm, vitesse ≥ 1/1600s en vol, affût ou voiture."
+      },
+      {
+        title: "9. Ciels Dramatiques & Nuages d'Altitude",
+        score: ((slot.cMid + slot.cHigh) >= 40 && slot.cLow < 50) ? 84 : ((slot.cMid + slot.cHigh) >= 25 ? 52 : 20),
+        criteria: [
+          `${(slot.cMid + slot.cHigh) >= 40 ? "✅" : "⚠️"} Forte texture moyenne/haute (${slot.cMid + slot.cHigh}%)`,
+          `${slot.cLow < 50 ? "✅" : "❌"} Ciel non bouché en basse couche (${slot.cLow}%)`,
+          `${slot.wind >= 25 ? "✅" : "⚠️"} Vent favorable aux lenticulaires (${slot.wind} km/h)`
+        ],
+        gear: "Filtre polarisant, traitement Noir & Blanc contrasté ou exposition pour hautes lumières."
+      },
+      {
+        title: "10. Vigilance Matériel (Vent, Sable, Condensation)",
+        score: (slot.gust >= 65 || isRain || (slot.temp < 5 && slot.humidity > 80)) ? 30 : 88,
+        criteria: [
+          `${slot.gust < 65 ? "✅" : "❌"} Rafales Mistral (< 65 km/h, actuel : ${slot.gust} km/h)`,
+          `${!isRain ? "✅" : "❌"} Protection pluie / embruns (${slot.precip} mm)`,
+          `${!(slot.temp < 5 && slot.humidity > 80) ? "✅" : "⚠️"} Risque buée au retour au chaud (${slot.temp}°C)`
+        ],
+        gear: "Sac hermétique avant de rentrer au chaud, pinceau soufflant, pas de changement d'objectif en rafales."
+      }
+    ];
+
+    return disciplines.map(d => {
+      let status = "nogo";
+      let badgeText = "🔴 NO-GO";
+      let badgeClass = "badge-nogo";
+      if (d.score >= 70) {
+        status = "go";
+        badgeText = `🟢 GO (${d.score}%)`;
+        badgeClass = "badge-go";
+      } else if (d.score >= 45) {
+        status = "warn";
+        badgeText = `🟠 VIGILANCE (${d.score}%)`;
+        badgeClass = "badge-warn";
+      } else {
+        badgeText = `🔴 NO-GO (${d.score}%)`;
+      }
+      return { ...d, status, badgeText, badgeClass };
+    });
+  }
+
+  function renderDecisionGrid() {
+    if (!weatherDays.length) return;
+    const dayIdx = parseInt(document.getElementById("daySelect").value, 10) || 0;
+    const slotIdx = parseInt(document.getElementById("slotSelect").value, 10) || 0;
+    const day = weatherDays[dayIdx];
+    const slot = day.slots[slotIdx];
+
+    document.getElementById("slotSummaryStrip").innerHTML = `
+      <div class="summary-pill"><span>Température</span><strong>${slot.temp}°C</strong></div>
+      <div class="summary-pill"><span>Vent / Rafales</span><strong>${slot.wind} / ${slot.gust} km/h</strong></div>
+      <div class="summary-pill"><span>Nuages Bas / Hauts</span><strong>${slot.cLow}% / ${slot.cHigh}%</strong></div>
+      <div class="summary-pill"><span>Humidité / Pluie</span><strong>${slot.humidity}% • ${slot.precip} mm</strong></div>
+      <div class="summary-pill"><span>Soleil (Lever / Coucher)</span><strong>${day.sunrise} / ${day.sunset}</strong></div>
+    `;
+
+    const evaluated = evaluateDisciplines(day, slot, slotIdx).filter(item => {
+      if (statusFilter === "go") return item.status === "go";
+      if (statusFilter === "warn") return item.status === "go" || item.status === "warn";
+      return true;
+    });
+
+    const grid = document.getElementById("decisionGrid");
+    grid.innerHTML = "";
+
+    if (evaluated.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#64748b;">Aucune pratique ne correspond à ce filtre sur ce créneau.</div>`;
+      return;
+    }
+
+    evaluated.forEach(item => {
+      const card = document.createElement("div");
+      card.className = `deci-card status-${item.status}`;
+      card.innerHTML = `
+        <div>
+          <div class="deci-header">
+            <h3 class="deci-title">${item.title}</h3>
+            <span class="deci-badge ${item.badgeClass}">${item.badgeText}</span>
+          </div>
+          <ul class="deci-criteria" style="margin-top:8px;">
+            ${item.criteria.map(c => `<li>${c}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="deci-gear"><strong>📷 Config terrain :</strong> ${item.gear}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
