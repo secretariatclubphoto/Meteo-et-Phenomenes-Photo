@@ -1011,9 +1011,10 @@
   const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
 
   // Navigation unifiée entre les pages (Google Apps Script ou GitHub Pages)
-  function navigateToGasPage(pageName) {
-    const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
+ function navigateToGasPage(pageName) {
+    const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
     if (typeof google !== "undefined" && google.script && google.script.run) {
+      const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
       google.script.run
         .withSuccessHandler(function(url) {
           const baseUrl = url || GAS_DEFAULT_EXEC_URL;
@@ -1025,7 +1026,7 @@
         })
         .getScriptUrl();
     } else {
-      window.location.href = fallbackUrl;
+      window.location.href = targetFile;
     }
   }
 
