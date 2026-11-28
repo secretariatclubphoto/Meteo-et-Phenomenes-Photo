@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Frise Chronologique Météo - Photo Club Image 2000</title>
+
+  <!-- CONFIGURATION PWA & MOBILE -->
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Météo Photo I2K">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏳</text></svg>">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    html, body {
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      color: #1e293b;
+      -webkit-text-size-adjust: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .main-container {
+      width: 100%;
+      margin: 0;
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      border-left: 8px solid #0055a5;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* EN-TÊTE */
+    .club-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .club-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0055a5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .club-subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .header-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: 1px solid #0055a5;
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-nav:hover {
+      background-color: #003d7a;
+    }
+
+    /* BANDEAU LOCALISATION */
+    .banner-location {
+      background-color: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .loc-single-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .loc-single-row {
+        flex-wrap: wrap;
+      }
+    }
+
+    .btn-action {
+      background-color: #0055a5;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      min-height: 42px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .btn-action:hover {
+      background-color: #003d7a;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+    }
+
+    .loc-input-gps,
+    .loc-select-spot {
+      flex: 1 1 200px;
+      min-width: 150px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .loc-status {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #0055a5;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SÉLECTEUR DE JOUR + ÉPHÉMÉRIDES */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-tab {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 6px;
+      min-height: 46px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #334155;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .day-tab:hover {
+      border-color: #0055a5;
+      background: #eff6ff;
+    }
+
+    .day-tab.active {
+      background: #0055a5;
+      color: #ffffff;
+      border-color: #0055a5;
+      box-shadow: 0 2px 6px rgba(0, 85, 165, 0.25);
+    }
+
+    /* BANDEAU ÉPHÉMÉRIDES DU JOUR */
+    .ephemeris-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: #92400e;
+    }
+
+    /* LÉGENDE DES PHASES LUMIÈRE */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .phase-pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .phase-night  { background: #1e293b; color: #f8fafc; }
+    .phase-blue   { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .phase-golden { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .phase-day    { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* FRISE CHRONOLOGIQUE (24 HEURES) */
+    .chrono-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chrono-row {
+      display: grid;
+      grid-template-columns: 78px 145px 95px 1fr 130px 76px;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      transition: transform 0.12s;
+    }
+
+    .chrono-row.now-highlight {
+      background: #f0f7ff;
+      border-color: #0055a5;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.15);
+    }
+
+    .chrono-row.border-night  { border-left-color: #1e293b; }
+    .chrono-row.border-blue   { border-left-color: #2563eb; }
+    .chrono-row.border-golden { border-left-color: #d97706; }
+    .chrono-row.border-day    { border-left-color: #94a3b8; }
+
+    .chrono-hour {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0055a5;
+    }
+
+    .now-tag {
+      display: inline-block;
+      background: #0055a5;
+      color: #ffffff;
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .chrono-weather {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .chrono-clouds {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .cloud-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .c-bar-wrap {
+      background: #e2e8f0;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .c-bar-fill {
+      height: 100%;
+      background: #0055a5;
+    }
+
+    .chrono-metrics {
+      font-size: 0.84rem;
+      color: #334155;
+      line-height: 1.3;
+    }
+
+    .score-badge {
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    .score-high { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .score-med  { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .score-low  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .club-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* ADAPTATION 100% SMARTPHONE (< 768px) */
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 12px;
+        border-left-width: 5px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .club-title {
+        font-size: 1.25rem;
+      }
+
+      .club-subtitle {
+        font-size: 0.85rem;
+      }
+
+      .header-nav-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .btn-nav {
+        width: 100%;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.84rem;
+      }
+
+      .loc-single-row > * {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .loc-input-gps,
+      .loc-select-spot {
+        font-size: 16px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .day-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .day-tabs .day-tab:first-child {
+        grid-column: span 2;
+      }
+
+      /* Carte compacte 2 colonnes sur smartphone */
+      .chrono-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+        padding: 10px;
+      }
+
+      .chrono-hour {
+        grid-column: 1;
+        font-size: 1.1rem;
+      }
+
+      .score-badge {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      .chrono-phase-cell {
+        grid-column: 1 / -1;
+      }
+
+      .chrono-weather {
+        grid-column: 1;
+      }
+
+      .chrono-metrics {
+        grid-column: 2;
+        text-align: right;
+      }
+
+      .chrono-clouds {
+        grid-column: 1 / -1;
+        margin-top: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <!-- EN-TÊTE -->
+  <div class="club-header">
+    <div>
+      <h1 class="club-title">Photo Club Image 2000 — Frise Chronologique Météo</h1>
+      <div class="club-subtitle">Suivi heure par heure des Heures Dorées, Heures Bleues, Nuages & Mistral</div>
+    </div>
+    <div class="header-nav-group">
+      <button class="btn-nav" onclick="navigateToPage('Index')">🏠 80 Phénomènes</button>
+      <button class="btn-nav" onclick="navigateToPage('DeciVisu')">📊 Grille Décisionnelle</button>
+    </div>
+  </div>
+
+  <!-- BANDEAU LOCALISATION SYNCHRONISÉ -->
+  <div class="banner-location">
+    <div class="loc-single-row">
+      <button class="btn-action" onclick="useDeviceGPS()">📍 Ma position GPS</button>
+      <input type="text" id="gpsInput" class="loc-input-gps" placeholder="Ex: 43.4385, 5.2145 (Maps)">
+      <button class="btn-action btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
+      <select id="spotSelect" class="loc-select-spot" onchange="usePresetSpot()">
+        <option value="">-- Spots du coin (Provence / Étang / Côte) --</option>
+        <option value="43.4475,5.2289">Marignane / Vitrolles (Club Image 2000)</option>
+        <option value="43.4735,5.1580">Étang de Berre - Plage du Jaï</option>
+        <option value="43.3322,5.1667">Côte Bleue - Carry-le-Rouet / Niolon</option>
+        <option value="43.5263,5.5453">Montagne Sainte-Victoire (Aix)</option>
+        <option value="43.4526,4.4278">Camargue - Saintes-Maries-de-la-Mer</option>
+        <option value="43.2089,5.5398">Calanques de Cassis / Cap Canaille</option>
+        <option value="44.1739,5.2786">Mont Ventoux (Sommet - Haute altitude)</option>
+      </select>
+    </div>
+    <div class="loc-status" id="locStatus">Chargement du spot actif...</div>
+  </div>
+
+  <!-- ONGLETS DES 5 JOURS -->
+  <div class="day-tabs" id="dayTabs"></div>
+
+  <!-- ÉPHÉMÉRIDES DU JOUR SÉLECTIONNÉ -->
+  <div class="ephemeris-bar" id="ephemerisBar"></div>
+
+  <!-- LÉGENDE DES PHASES LUMIÈRE -->
+  <div class="legend-bar">
+    <span class="phase-pill phase-night">🌌 Nuit astronomique</span>
+    <span class="phase-pill phase-blue">🔵 Heure Bleue</span>
+    <span class="phase-pill phase-golden">🟠 Heure Dorée</span>
+    <span class="phase-pill phase-day">☀️ Lumière du jour</span>
+  </div>
+
+  <!-- FRISE CHRONOLOGIQUE 24H -->
+  <div class="chrono-list" id="chronoList"></div>
+
+  <div class="club-footer">
+    Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo heure par heure via Open-Meteo.
+  </div>
+</div>
+
+<script>
+  const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
+  const STORAGE_KEY = "pc_i2k_active_spot";
+
+  let currentLat = 43.4475;
+  let currentLon = 5.2289;
+  let currentLocationName = "Marignane / Vitrolles (Club Image 2000)";
+  let rawForecast = null;
+  let selectedDay = 0;
+
+  function navigateToPage(pageName) {
+    const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
+      google.script.run
+        .withSuccessHandler(function(url) {
+          const baseUrl = url || GAS_DEFAULT_EXEC_URL;
+          const sep = baseUrl.indexOf("?") !== -1 ? "&" : "?";
+          window.top.location.href = baseUrl + sep + "page=" + encodeURIComponent(pageName);
+        })
+        .withFailureHandler(function() {
+          window.top.location.href = fallbackUrl;
+        })
+        .getScriptUrl();
+    } else {
+      window.location.href = targetFile;
+    }
+  }
+
+  function saveSpot(lat, lon, name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: parseFloat(lat), lon: parseFloat(lon), name }));
+    } catch (e) {}
+  }
+
+  function loadSavedSpot() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lon)) {
+          currentLat = parsed.lat;
+          currentLon = parsed.lon;
+          currentLocationName = parsed.name || `${currentLat}, ${currentLon}`;
+          document.getElementById("gpsInput").value = `${currentLat}, ${currentLon}`;
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.onload = function() {
+    loadSavedSpot();
+    fetchChronoWeather(currentLat, currentLon, currentLocationName);
+  };
+
+  function useDeviceGPS() {
+    const status = document.getElementById("locStatus");
+    if (!navigator.geolocation) {
+      status.innerHTML = "❌ Géolocalisation non supportée.";
+      return;
+    }
+    status.innerHTML = "⏳ Recherche de votre position GPS...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(4);
+        const lon = pos.coords.longitude.toFixed(4);
+        document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+        document.getElementById("spotSelect").value = "";
+        fetchChronoWeather(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
+      },
+      () => {
+        status.innerHTML = "⚠️ Accès GPS refusé. Saisissez vos coordonnées ou choisissez un spot.";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function useManualGPS() {
+    const raw = document.getElementById("gpsInput").value.trim();
+    const parts = raw.split(/[,;\s]+/);
+    if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) {
+      document.getElementById("locStatus").innerHTML = "⚠️ Format invalide (ex: 43.4475, 5.2289).";
+      return;
+    }
+    const lat = parseFloat(parts[0]).toFixed(4);
+    const lon = parseFloat(parts[1]).toFixed(4);
+    document.getElementById("spotSelect").value = "";
+    fetchChronoWeather(lat, lon, `Coordonnées personnalisées (${lat}, ${lon})`);
+  }
+
+  function usePresetSpot() {
+    const sel = document.getElementById("spotSelect");
+    if (!sel.value) return;
+    const [lat, lon] = sel.value.split(",");
+    const label = sel.options[sel.selectedIndex].text;
+    document.getElementById("gpsInput").value = `${lat}, ${lon}`;
+    fetchChronoWeather(lat, lon, label);
+  }
+
+  async function fetchChronoWeather(lat, lon, locName) {
+    currentLat = parseFloat(lat);
+    currentLon = parseFloat(lon);
+    currentLocationName = locName;
+    saveSpot(currentLat, currentLon, locName);
+
+    const status = document.getElementById("locStatus");
+    status.innerHTML = `⏳ Chargement de la frise horaire pour <strong>${locName}</strong>...`;
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&daily=sunrise,sunset,temperature_2m_min,temperature_2m_max&hourly=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,weather_code&timezone=auto&forecast_days=5`;
+
+    try {
+      const res = await fetch(url);
+      rawForecast = await res.json();
+      status.innerHTML = `✅ Spot actif : <strong>${locName}</strong> (${lat}, ${lon})`;
+      renderDayTabs();
+      renderChronoDay(selectedDay);
+    } catch (err) {
+      status.innerHTML = "❌ Impossible de charger les données météo.";
+    }
+  }
+
+  function timeToMinutes(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function formatMinutes(totalMin) {
+    const m = ((totalMin % 1440) + 1440) % 1440;
+    const hh = String(Math.floor(m / 60)).padStart(2, "0");
+    const mm = String(m % 60).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function renderDayTabs() {
+    const container = document.getElementById("dayTabs");
+    container.innerHTML = "";
+    const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+    const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+    rawForecast.daily.time.forEach((dateStr, idx) => {
+      const d = new Date(dateStr);
+      const label = idx === 0
+        ? `Aujourd'hui (${d.getDate()} ${months[d.getMonth()]})`
+        : idx === 1
+        ? `Demain (${d.getDate()} ${months[d.getMonth()]})`
+        : `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+
+      const btn = document.createElement("button");
+      btn.className = `day-tab ${idx === selectedDay ? "active" : ""}`;
+      btn.innerText = label;
+      btn.onclick = () => {
+        selectedDay = idx;
+        renderDayTabs();
+        renderChronoDay(idx);
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function getLightPhase(hour, sunriseMin, sunsetMin) {
+    const hrMin = hour * 60 + 30;
+    if (hrMin >= sunriseMin - 45 && hrMin < sunriseMin - 10) {
+      return { label: "🔵 Heure Bleue Matin", pill: "phase-blue", border: "border-blue", type: "blue" };
+    }
+    if (hrMin >= sunriseMin - 10 && hrMin <= sunriseMin + 65) {
+      return { label: "🟠 Heure Dorée Matin", pill: "phase-golden", border: "border-golden", type: "golden" };
+    }
+    if (hrMin >= sunsetMin - 65 && hrMin <= sunsetMin + 10) {
+      return { label: "🟠 Heure Dorée Soir", pill: "phase-golden", border: "border-golden", type: "golden" };
+    }
+    if (hrMin > sunsetMin + 10 && hrMin <= sunsetMin + 45) {
+      return { label: "🔵 Heure Bleue Soir", pill: "phase-blue", border: "border-blue", type: "blue" };
+    }
+    if (hrMin > sunriseMin + 65 && hrMin < sunsetMin - 65) {
+      return { label: "☀️ Lumière du jour", pill: "phase-day", border: "border-day", type: "day" };
+    }
+    return { label: "🌌 Nuit astronomique", pill: "phase-night", border: "border-night", type: "night" };
+  }
+
+  function computeHourlyPhotoScore(phaseType, cLow, cMid, cHigh, cTot, precip, gust, hum) {
+    if (precip > 1.5) return 22;
+    let score = 40;
+    if (phaseType === "golden" || phaseType === "blue") {
+      score = (100 - cLow) * 0.55 + ((cHigh + cMid >= 20 && cHigh + cMid <= 80) ? 35 : 15);
+    } else if (phaseType === "night") {
+      score = cTot < 20 ? 90 : (cTot < 40 ? 62 : 20);
+    } else {
+      score = (100 - cLow) * 0.45 + (cMid > 20 ? 25 : 10);
+      if (hum > 85 && gust < 12) score += 20;
+    }
+    if (gust > 55) score -= 20;
+    return Math.min(98, Math.max(5, Math.round(score)));
+  }
+
+  function getWeatherIcon(code) {
+    if (code === 0) return "☀️";
+    if (code <= 3) return "⛅";
+    if (code === 45 || code === 48) return "🌫️";
+    if (code <= 67) return "🌧️";
+    if (code <= 77) return "❄️";
+    if (code <= 82) return "🌦️";
+    if (code >= 95) return "⛈️";
+    return "☁️";
+  }
+
+  function renderChronoDay(dayIdx) {
+    const d = rawForecast.daily;
+    const h = rawForecast.hourly;
+    const sunrise = d.sunrise[dayIdx].split("T")[1];
+    const sunset = d.sunset[dayIdx].split("T")[1];
+    const srMin = timeToMinutes(sunrise);
+    const ssMin = timeToMinutes(sunset);
+
+    document.getElementById("ephemerisBar").innerHTML = `
+      <span>🔵 Bleue matin : <strong>${formatMinutes(srMin - 40)} – ${formatMinutes(srMin - 10)}</strong></span>
+      <span>🌅 Lever / Dorée : <strong>${sunrise} – ${formatMinutes(srMin + 60)}</strong></span>
+      <span>🌇 Dorée / Coucher : <strong>${formatMinutes(ssMin - 60)} – ${sunset}</strong></span>
+      <span>🔵 Bleue soir : <strong>${formatMinutes(ssMin + 10)} – ${formatMinutes(ssMin + 40)}</strong></span>
+    `;
+
+    const nowHour = new Date().getHours();
+    const listEl = document.getElementById("chronoList");
+    listEl.innerHTML = "";
+    const baseIdx = dayIdx * 24;
+
+    for (let hr = 0; hr < 24; hr++) {
+      const i = baseIdx + hr;
+      const temp = Math.round(h.temperature_2m[i]);
+      const hum = Math.round(h.relative_humidity_2m[i]);
+      const precip = Math.round((h.precipitation[i] || 0) * 10) / 10;
+      const cLow = Math.round(h.cloud_cover_low[i] || 0);
+      const cMid = Math.round(h.cloud_cover_mid[i] || 0);
+      const cHigh = Math.round(h.cloud_cover_high[i] || 0);
+      const cTot = Math.round(h.cloud_cover[i] || 0);
+      const wind = Math.round(h.wind_speed_10m[i] || 0);
+      const gust = Math.round(h.wind_gusts_10m[i] || 0);
+      const wmo = h.weather_code[i] || 0;
+
+      const phase = getLightPhase(hr, srMin, ssMin);
+      const score = computeHourlyPhotoScore(phase.type, cLow, cMid, cHigh, cTot, precip, gust, hum);
+      const scoreClass = score >= 65 ? "score-high" : (score >= 40 ? "score-med" : "score-low");
+      const isNow = (dayIdx === 0 && hr === nowHour);
+
+      const row = document.createElement("div");
+      row.className = `chrono-row ${phase.border} ${isNow ? "now-highlight" : ""}`;
+      row.innerHTML = `
+        <div class="chrono-hour">${String(hr).padStart(2, "0")}:00 ${isNow ? '<span class="now-tag">ACTUEL</span>' : ''}</div>
+        <div class="chrono-phase-cell"><span class="phase-pill ${phase.pill}">${phase.label}</span></div>
+        <div class="chrono-weather">${getWeatherIcon(wmo)} ${temp}°C</div>
+        <div class="chrono-clouds">
+          <span>Nuages : Bas ${cLow}% • Moy ${cMid}% • Haut ${cHigh}%</span>
+          <div class="cloud-bars">
+            <div class="c-bar-wrap" title="Nuages bas ${cLow}%"><div class="c-bar-fill" style="width:${cLow}%; background:#64748b;"></div></div>
+            <div class="c-bar-wrap" title="Nuages moyens ${cMid}%"><div class="c-bar-fill" style="width:${cMid}%; background:#0284c7;"></div></div>
+            <div class="c-bar-wrap" title="Nuages hauts ${cHigh}%"><div class="c-bar-fill" style="width:${cHigh}%; background:#0055a5;"></div></div>
+          </div>
+        </div>
+        <div class="chrono-metrics">
+          💨 ${wind} / 🌪️ ${gust} km/h<br>
+          💧 ${hum}% ${precip > 0 ? `• 🌧️ ${precip} mm` : ""}
+        </div>
+        <div class="score-badge ${scoreClass}" title="Indice potentiel photo">${score}%</div>
+      `;
+      listEl.appendChild(row);
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
