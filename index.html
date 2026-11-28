@@ -107,6 +107,28 @@
       background-color: #003d7a;
     }
 
+    /* Bouton d'installation native PWA (masqué par défaut) */
+    .btn-install-pwa {
+      display: none;
+      background-color: #0f766e;
+      color: #ffffff;
+      border: 1px solid #0f766e;
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-install-pwa:hover {
+      background-color: #115e59;
+    }
+
     /* BANDEAU 1 : LOCALISATION */
     .banner-location {
       background-color: #f1f5f9;
@@ -765,6 +787,12 @@
         gap: 8px;
       }
 
+      .btn-install-pwa {
+        grid-column: span 2;
+        width: 100%;
+        text-align: center;
+      }
+
       .btn-nav-Chrono,
       .btn-nav-DeciVisu {
         width: 100%;
@@ -861,6 +889,7 @@
       <div class="club-subtitle">Complexe Sportif et Culturel d'Airbus Helicopters • Analyse Météo, Pollution Lumineuse & Optique (80 Phénomènes)</div>
     </div>
     <div class="header-nav-group">
+      <button id="btnInstallPwa" class="btn-install-pwa" onclick="installPwaApp()">📲 Installer l'appli</button>
       <button class="btn-nav-back btn-nav-Chrono" onclick="goToChronoPage()">⏳ Frise Chrono</button>
       <button class="btn-nav-back btn-nav-DeciVisu" onclick="goToDeciVisuPage()">📊 Grille Décisionnelle</button>
     </div>
@@ -1007,11 +1036,11 @@
 </div>
 
 <script>
-  // URL de déploiement Web App Google Apps Script du Photo Club Image 2000
   const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
+  const STORAGE_KEY = "pc_i2k_active_spot";
 
-  // Navigation unifiée entre les pages (Google Apps Script ou GitHub Pages)
- function navigateToGasPage(pageName) {
+  // Navigation unifiée entre les pages (GitHub Pages ou Google Apps Script)
+  function navigateToGasPage(pageName) {
     const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
     if (typeof google !== "undefined" && google.script && google.script.run) {
       const fallbackUrl = GAS_DEFAULT_EXEC_URL + "?page=" + encodeURIComponent(pageName);
@@ -1053,6 +1082,27 @@
   let minProbFilter = 0;
   let onlyUnpredFilter = false;
   let showRegionMasked = false;
+
+  function saveSpot(lat, lon, name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: parseFloat(lat), lon: parseFloat(lon), name }));
+    } catch (e) {}
+  }
+
+  function loadSavedSpot() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lon)) {
+          currentLat = parsed.lat;
+          currentLon = parsed.lon;
+          currentLocationName = parsed.name || `${currentLat}, ${currentLon}`;
+          document.getElementById("gpsInput").value = `${currentLat}, ${currentLon}`;
+        }
+      }
+    } catch (e) {}
+  }
 
   // CALCUL DE LA DISTANCE GÉOGRAPHIQUE (KM) POUR ÉVALUATION POLLUTION LUMINEUSE
   function getDistanceKm(lat1, lon1, lat2, lon2) {
@@ -1532,6 +1582,7 @@
 
   // INITIALISATION AU CHARGEMENT
   window.onload = function() {
+    loadSavedSpot();
     fetchWeatherData(currentLat, currentLon, currentLocationName);
   };
 
@@ -1654,7 +1705,7 @@
         document.getElementById("spotSelect").value = "";
         fetchWeatherData(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
       },
-      (err) => {
+      () => {
         status.innerHTML = "⚠️ Accès GPS refusé ou indisponible. Utilisez les coordonnées Maps ou la liste.";
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -1690,6 +1741,7 @@
     currentLat = parseFloat(lat);
     currentLon = parseFloat(lon);
     currentLocationName = locName;
+    saveSpot(currentLat, currentLon, locName);
     currentLightPollution = estimateLightPollution(currentLat, currentLon);
 
     const status = document.getElementById("locStatus");
@@ -2259,6 +2311,34 @@
     const age = phase / lp;
     return 1 - Math.abs(age - 0.5) * 2;
   }
+
+  // GESTION DU BOUTON D'INSTALLATION NATIVE ANDROID (WEBAPK)
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const installBtn = document.getElementById("btnInstallPwa");
+    if (installBtn && !window.matchMedia("(display-mode: standalone)").matches) {
+      installBtn.style.display = "inline-block";
+    }
+  });
+
+  async function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choiceResult = await deferredInstallPrompt.userChoice;
+    if (choiceResult.outcome === "accepted") {
+      document.getElementById("btnInstallPwa").style.display = "none";
+    }
+    deferredInstallPrompt = null;
+  }
+
+  window.addEventListener("appinstalled", function() {
+    deferredInstallPrompt = null;
+    const installBtn = document.getElementById("btnInstallPwa");
+    if (installBtn) installBtn.style.display = "none";
+  });
 
   // ENREGISTREMENT DU SERVICE WORKER POUR INSTALLATION PWA
   if ("serviceWorker" in navigator) {
