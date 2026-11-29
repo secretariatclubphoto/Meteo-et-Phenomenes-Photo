@@ -6,7 +6,7 @@
   <title>Frise Chronologique Météo - Photo Club Image 2000</title>
 
   <!-- CONFIGURATION PWA & MOBILE -->
-  <meta name="theme-color" content="#0055a5">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
   <meta name="description" content="Frise chronologique météo heure par heure, heures dorées et heures bleues pour les membres du Photo Club Image 2000.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,483 +16,576 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏳</text></svg>">
   <link rel="apple-touch-icon" href="./icon-192.png">
 
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* RÈGLES STRICTES DE CHARTE GRAPHIQUE */
-    * {
+    /* 1. PALETTE & 3 THÈMES DYNAMIQUES VIA VARIABLES CSS */
+    :root {
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-input: #0e1015;
+      --accent: #f59e0b;
+      --accent-contrast: #111827;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-input: #f1f5f9;
+      --accent: #0055a5;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-input: #070101;
+      --accent: #ef4444;
+      --accent-contrast: #1a0303;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
+    }
+
+    /* 2. TYPOGRAPHIE & RÈGLES TACTILES */
+    *, *::before, *::after {
       box-sizing: border-box;
-      font-family: 'Oswald', sans-serif;
     }
 
     html, body {
-      background-color: #f1f5f9;
       margin: 0;
       padding: 0;
       width: 100%;
       max-width: 100%;
+      min-height: 100dvh;
       overflow-x: hidden;
-      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
       -webkit-text-size-adjust: 100%;
-      padding-top: env(safe-area-inset-top);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, a, select, input, .chip, .tool-item {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    /* 3. CONTENEUR PRINCIPAL & MISE EN PAGE RESPONSIVE */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
       padding-bottom: env(safe-area-inset-bottom);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .main-container {
-      width: 100%;
-      margin: 0;
-      padding: 16px 20px;
-      background-color: #ffffff;
-      border-radius: 12px;
-      border-left: 8px solid #0055a5;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    }
+    @media (min-width: 561px) {
+      body {
+        padding: 14px;
+      }
 
-    /* EN-TÊTE */
-    .club-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
-    }
-
-    .club-title {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #0055a5;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    .club-subtitle {
-      font-size: 0.95rem;
-      color: #64748b;
-      font-weight: 400;
-      margin-top: 2px;
-    }
-
-    .header-nav-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-nav {
-      background-color: #0055a5;
-      color: #ffffff;
-      border: 1px solid #0055a5;
-      border-radius: 6px;
-      padding: 8px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-nav:hover {
-      background-color: #003d7a;
-    }
-
-    /* Bouton d'installation native PWA (masqué par défaut) */
-    .btn-install-pwa {
-      display: none;
-      background-color: #0f766e;
-      color: #ffffff;
-      border: 1px solid #0f766e;
-      border-radius: 6px;
-      padding: 8px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-install-pwa:hover {
-      background-color: #115e59;
-    }
-
-    /* BANDEAU LOCALISATION */
-    .banner-location {
-      background-color: #f1f5f9;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .loc-single-row {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 8px;
-      align-items: center;
-      width: 100%;
-    }
-
-    @media (max-width: 900px) {
-      .loc-single-row {
-        flex-wrap: wrap;
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       }
     }
 
-    .btn-action {
+    /* 4. BARRE SUPÉRIEURE COLLANTE (.top-bar) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .top-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title-wrap {
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-install {
+      display: none;
       background-color: #0055a5;
       color: #ffffff;
       border: none;
-      border-radius: 6px;
-      padding: 8px 12px;
-      min-height: 42px;
-      font-size: 0.92rem;
-      font-weight: 500;
+      border-radius: 99px;
+      padding: 6px 14px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      text-transform: uppercase;
       white-space: nowrap;
       flex-shrink: 0;
-      touch-action: manipulation;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+    }
+
+    .btn-install:hover {
+      background-color: #004180;
+    }
+
+    .theme-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-box);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .theme-switch {
+        width: 100%;
+      }
+      .theme-btn {
+        flex: 1;
+      }
+    }
+
+    /* CORPS PRINCIPAL */
+    .shell-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* 5. COMPOSANTS D'INTERFACE (.field, .stat-box, .tool-item, .btn-action, .chip) */
+    .field {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid,
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-ctrl,
+    .select-ctrl {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-action {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease, opacity 0.15s ease;
     }
 
     .btn-action:hover {
-      background-color: #003d7a;
+      opacity: 0.92;
     }
 
     .btn-secondary {
-      background-color: #334155;
-    }
-
-    .loc-input-gps,
-    .loc-select-spot {
-      flex: 1 1 200px;
-      min-width: 150px;
-      min-height: 42px;
-      padding: 8px 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      background-color: #ffffff;
-      color: #1e293b;
-    }
-
-    .loc-status {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: #0055a5;
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* SÉLECTEUR DE JOUR + ÉPHÉMÉRIDES */
-    .day-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .day-tab {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 6px;
-      min-height: 46px;
-      text-align: center;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-      color: #334155;
-      transition: all 0.15s;
-      touch-action: manipulation;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .day-tab:hover {
-      border-color: #0055a5;
-      background: #eff6ff;
+    .btn-secondary:hover {
+      border-color: var(--accent);
     }
 
-    .day-tab.active {
-      background: #0055a5;
-      color: #ffffff;
-      border-color: #0055a5;
-      box-shadow: 0 2px 6px rgba(0, 85, 165, 0.25);
-    }
-
-    /* BANDEAU ÉPHÉMÉRIDES DU JOUR */
-    .ephemeris-bar {
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-      color: #92400e;
+      gap: 6px;
+      align-items: center;
     }
 
-    /* LÉGENDE DES PHASES LUMIÈRE */
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+    .chip {
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 12px;
+      min-height: 38px;
       font-size: 0.82rem;
-    }
-
-    .phase-pill {
-      padding: 3px 10px;
-      border-radius: 20px;
       font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
-    .phase-night  { background: #1e293b; color: #f8fafc; }
-    .phase-blue   { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    .phase-golden { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .phase-day    { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .chip:hover {
+      border-color: var(--accent);
+    }
 
-    /* FRISE CHRONOLOGIQUE (24 HEURES) */
+    .chip.selected {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stat-box {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-box.primary {
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
+    }
+
+    /* PASTILLES DES PHASES LUMIÈRE */
+    .phase-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .phase-night  { background: var(--bg-input); color: var(--text-muted); }
+    .phase-blue   { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border-color: rgba(59, 130, 246, 0.38); }
+    .phase-golden { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .phase-day    { background: var(--bg-box); color: var(--text-main); }
+
+    body.theme-highkey .phase-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    body.theme-night .phase-blue,
+    body.theme-night .phase-golden {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    /* FRISE CHRONOLOGIQUE 24H (.tool-item) */
     .chrono-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .chrono-row {
-      display: grid;
-      grid-template-columns: 78px 145px 95px 1fr 130px 76px;
-      align-items: center;
-      gap: 10px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 5px solid #94a3b8;
-      border-radius: 8px;
+    .tool-item {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
-      transition: transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .chrono-row.now-highlight {
-      background: #f0f7ff;
-      border-color: #0055a5;
-      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.15);
+    .tool-item.border-night  { border-left-color: var(--text-muted); }
+    .tool-item.border-blue   { border-left-color: #3b82f6; }
+    .tool-item.border-golden { border-left-color: var(--accent); }
+    .tool-item.border-day    { border-left-color: var(--sharp); }
+
+    body.theme-night .tool-item.border-blue,
+    body.theme-night .tool-item.border-day {
+      border-left-color: var(--accent);
     }
 
-    .chrono-row.border-night  { border-left-color: #1e293b; }
-    .chrono-row.border-blue   { border-left-color: #2563eb; }
-    .chrono-row.border-golden { border-left-color: #d97706; }
-    .chrono-row.border-day    { border-left-color: #94a3b8; }
+    .tool-item.now-highlight {
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
+    }
+
+    .chrono-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chrono-hour-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .chrono-hour {
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 700;
-      color: #0055a5;
+      color: var(--text-main);
     }
 
     .now-tag {
       display: inline-block;
-      background: #0055a5;
-      color: #ffffff;
+      background: var(--sharp);
+      color: var(--accent-contrast);
       font-size: 0.68rem;
-      padding: 1px 5px;
-      border-radius: 4px;
-      vertical-align: middle;
-      margin-left: 4px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .score-badge {
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .score-high { background: var(--sharp-soft); color: var(--sharp); border-color: var(--sharp); }
+    .score-med  { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .score-low  { background: var(--bg-input); color: var(--text-muted); }
+
+    .chrono-mid-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
     }
 
     .chrono-weather {
-      font-size: 0.98rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .chrono-metrics {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-align: right;
     }
 
     .chrono-clouds {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      font-size: 0.8rem;
-      color: #475569;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
     }
 
     .cloud-bars {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 6px;
     }
 
     .c-bar-wrap {
-      background: #e2e8f0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
       height: 6px;
-      border-radius: 3px;
+      border-radius: 99px;
       overflow: hidden;
     }
 
     .c-bar-fill {
       height: 100%;
-      background: #0055a5;
+      background: var(--accent);
     }
 
-    .chrono-metrics {
-      font-size: 0.84rem;
-      color: #334155;
-      line-height: 1.3;
-    }
-
-    .score-badge {
-      font-size: 1rem;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 20px;
-      text-align: center;
-    }
-
-    .score-high { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .score-med  { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .score-low  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .c-bar-fill.c-low { background: var(--text-muted); }
+    .c-bar-fill.c-mid { background: var(--sharp); }
+    .c-bar-fill.c-high { background: var(--accent); }
 
     .club-footer {
-      margin-top: 20px;
+      margin-top: 8px;
       padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--border);
       text-align: center;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-
-    /* ADAPTATION 100% SMARTPHONE (< 768px) */
-    @media (max-width: 768px) {
-      .main-container {
-        padding: 12px;
-        border-left-width: 5px;
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      .club-title {
-        font-size: 1.25rem;
-      }
-
-      .club-subtitle {
-        font-size: 0.85rem;
-      }
-
-      .header-nav-group {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-
-      .btn-install-pwa {
-        grid-column: span 2;
-        width: 100%;
-        text-align: center;
-      }
-
-      .btn-nav {
-        width: 100%;
-        text-align: center;
-        padding: 8px 6px;
-        font-size: 0.84rem;
-      }
-
-      .loc-single-row > * {
-        width: 100%;
-        flex: 1 1 100%;
-        min-width: 0;
-      }
-
-      .loc-input-gps,
-      .loc-select-spot {
-        font-size: 16px;
-        min-width: 0;
-        width: 100%;
-      }
-
-      .day-tabs {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .day-tabs .day-tab:first-child {
-        grid-column: span 2;
-      }
-
-      /* Carte compacte 2 colonnes sur smartphone */
-      .chrono-row {
-        grid-template-columns: 1fr auto;
-        gap: 6px 10px;
-        padding: 10px;
-      }
-
-      .chrono-hour {
-        grid-column: 1;
-        font-size: 1.1rem;
-      }
-
-      .score-badge {
-        grid-column: 2;
-        grid-row: 1;
-        justify-self: end;
-      }
-
-      .chrono-phase-cell {
-        grid-column: 1 / -1;
-      }
-
-      .chrono-weather {
-        grid-column: 1;
-      }
-
-      .chrono-metrics {
-        grid-column: 2;
-        text-align: right;
-      }
-
-      .chrono-clouds {
-        grid-column: 1 / -1;
-        margin-top: 2px;
-      }
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
 
-<div class="main-container">
-  <!-- EN-TÊTE -->
-  <div class="club-header">
-    <div>
-      <h1 class="club-title">Photo Club Image 2000 — Frise Chronologique Météo</h1>
-      <div class="club-subtitle">Suivi heure par heure des Heures Dorées, Heures Bleues, Nuages & Mistral</div>
+<div class="app-shell">
+  <!-- BARRE SUPÉRIEURE COLLANTE (.top-bar) -->
+  <header class="top-bar">
+    <div class="top-bar-header">
+      <div class="app-title-wrap">
+        <h1 class="app-title">⏳ Frise Chrono Météo • Image 2000</h1>
+        <div class="app-subtitle">Heures dorées, heures bleues, nuages & Mistral 24h</div>
+      </div>
+      <button id="btnInstallPwa" class="btn-install" onclick="installPwaApp()">📲 Installer</button>
     </div>
-    <div class="header-nav-group">
-      <button id="btnInstallPwa" class="btn-install-pwa" onclick="installPwaApp()">📲 Installer l'appli</button>
-      <button class="btn-nav" onclick="navigateToPage('Index')">🏠 80 Phénomènes</button>
-      <button class="btn-nav" onclick="navigateToPage('DeciVisu')">📊 Grille Décisionnelle</button>
-    </div>
-  </div>
 
-  <!-- BANDEAU LOCALISATION SYNCHRONISÉ -->
-  <div class="banner-location">
-    <div class="loc-single-row">
-      <button class="btn-action" onclick="useDeviceGPS()">📍 Ma position GPS</button>
-      <input type="text" id="gpsInput" class="loc-input-gps" placeholder="Ex: 43.4385, 5.2145 (Maps)">
-      <button class="btn-action btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
-      <select id="spotSelect" class="loc-select-spot" onchange="usePresetSpot()">
+    <div class="theme-switch" role="group" aria-label="Sélecteur de thème">
+      <button class="theme-btn" id="themeBtnHighkey" onclick="setTheme('theme-highkey')">☀️ Clair</button>
+      <button class="theme-btn active" id="themeBtnDark" onclick="setTheme('theme-dark')">🌑 Sombre</button>
+      <button class="theme-btn" id="themeBtnNight" onclick="setTheme('theme-night')">🔴 Nuit</button>
+    </div>
+  </header>
+
+  <main class="shell-body">
+    <!-- NAVIGATION ENTRE LES VUES DE L'APPLI -->
+    <div class="row-2">
+      <button class="btn-secondary" onclick="navigateToPage('Index')">🏠 80 Phénomènes</button>
+      <button class="btn-secondary" onclick="navigateToPage('DeciVisu')">📊 Grille Décisionnelle</button>
+    </div>
+
+    <!-- BANDEAU LOCALISATION SYNCHRONISÉ -->
+    <section class="field">
+      <div class="field-label">
+        <span>📍 Localisation & Spot Photo</span>
+      </div>
+
+      <button class="btn-action" onclick="useDeviceGPS()">📍 Utiliser ma position GPS</button>
+
+      <select id="spotSelect" class="select-ctrl" onchange="usePresetSpot()">
         <option value="">-- Spots du coin (Provence / Étang / Côte) --</option>
         <option value="43.4475,5.2289">Marignane / Vitrolles (Club Image 2000)</option>
         <option value="43.4735,5.1580">Étang de Berre - Plage du Jaï</option>
@@ -502,41 +595,90 @@
         <option value="43.2089,5.5398">Calanques de Cassis / Cap Canaille</option>
         <option value="44.1739,5.2786">Mont Ventoux (Sommet - Haute altitude)</option>
       </select>
-    </div>
-    <div class="loc-status" id="locStatus">Chargement du spot actif...</div>
-  </div>
 
-  <!-- ONGLETS DES 5 JOURS -->
-  <div class="day-tabs" id="dayTabs"></div>
+      <div class="row-2">
+        <input type="text" id="gpsInput" class="input-ctrl" placeholder="43.4385, 5.2145">
+        <button class="btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
+      </div>
 
-  <!-- ÉPHÉMÉRIDES DU JOUR SÉLECTIONNÉ -->
-  <div class="ephemeris-bar" id="ephemerisBar"></div>
+      <div class="stat-box" id="locStatus">Chargement du spot actif...</div>
+    </section>
 
-  <!-- LÉGENDE DES PHASES LUMIÈRE -->
-  <div class="legend-bar">
-    <span class="phase-pill phase-night">🌌 Nuit astronomique</span>
-    <span class="phase-pill phase-blue">🔵 Heure Bleue</span>
-    <span class="phase-pill phase-golden">🟠 Heure Dorée</span>
-    <span class="phase-pill phase-day">☀️ Lumière du jour</span>
-  </div>
+    <!-- SÉLECTEUR DE JOUR & ÉPHÉMÉRIDES -->
+    <section class="field">
+      <div class="field-label">
+        <span>📅 Sélection du Jour & Éphémérides</span>
+      </div>
 
-  <!-- FRISE CHRONOLOGIQUE 24H -->
-  <div class="chrono-list" id="chronoList"></div>
+      <div class="chip-row" id="dayTabs"></div>
 
-  <div class="club-footer">
-    Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo heure par heure via Open-Meteo.
-  </div>
+      <div class="stat-box primary" id="ephemerisBar"></div>
+
+      <div class="chip-row">
+        <span class="phase-pill phase-night">🌌 Nuit</span>
+        <span class="phase-pill phase-blue">🔵 Bleue</span>
+        <span class="phase-pill phase-golden">🟠 Dorée</span>
+        <span class="phase-pill phase-day">☀️ Jour</span>
+      </div>
+    </section>
+
+    <!-- FRISE CHRONOLOGIQUE 24H -->
+    <div class="chrono-list" id="chronoList"></div>
+
+    <footer class="club-footer">
+      Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo Open-Meteo.
+    </footer>
+  </main>
 </div>
 
 <script>
   const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
   const STORAGE_KEY = "pc_i2k_active_spot";
+  const THEME_STORAGE_KEY = "pc_i2k_meteo_theme";
 
   let currentLat = 43.4475;
   let currentLon = 5.2289;
   let currentLocationName = "Marignane / Vitrolles (Club Image 2000)";
   let rawForecast = null;
   let selectedDay = 0;
+
+  // GESTION DES 3 THÈMES DYNAMIQUES
+  function setTheme(themeName) {
+    document.body.classList.remove("theme-highkey", "theme-night");
+    document.querySelectorAll(".theme-btn").forEach(btn => btn.classList.remove("active"));
+
+    let metaColor = "#090b0f";
+    if (themeName === "theme-highkey") {
+      document.body.classList.add("theme-highkey");
+      document.getElementById("themeBtnHighkey").classList.add("active");
+      metaColor = "#ffffff";
+    } else if (themeName === "theme-night") {
+      document.body.classList.add("theme-night");
+      document.getElementById("themeBtnNight").classList.add("active");
+      metaColor = "#160303";
+    } else {
+      document.getElementById("themeBtnDark").classList.add("active");
+      themeName = "theme-dark";
+    }
+
+    const metaTag = document.getElementById("metaThemeColor");
+    if (metaTag) metaTag.setAttribute("content", metaColor);
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, themeName);
+    } catch (e) {}
+  }
+
+  function loadSavedTheme() {
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "theme-highkey" || savedTheme === "theme-night" || savedTheme === "theme-dark") {
+        setTheme(savedTheme);
+        return;
+      }
+    } catch (e) {}
+    setTheme("theme-dark");
+  }
 
   function navigateToPage(pageName) {
     const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
@@ -579,6 +721,7 @@
   }
 
   window.onload = function() {
+    loadSavedTheme();
     loadSavedSpot();
     fetchChronoWeather(currentLat, currentLon, currentLocationName);
   };
@@ -596,7 +739,7 @@
         const lon = pos.coords.longitude.toFixed(4);
         document.getElementById("gpsInput").value = `${lat}, ${lon}`;
         document.getElementById("spotSelect").value = "";
-        fetchChronoWeather(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
+        fetchChronoWeather(lat, lon, `Position GPS (${lat}, ${lon})`);
       },
       () => {
         status.innerHTML = "⚠️ Accès GPS refusé. Saisissez vos coordonnées ou choisissez un spot.";
@@ -615,7 +758,7 @@
     const lat = parseFloat(parts[0]).toFixed(4);
     const lon = parseFloat(parts[1]).toFixed(4);
     document.getElementById("spotSelect").value = "";
-    fetchChronoWeather(lat, lon, `Coordonnées personnalisées (${lat}, ${lon})`);
+    fetchChronoWeather(lat, lon, `Coordonnées (${lat}, ${lon})`);
   }
 
   function usePresetSpot() {
@@ -668,7 +811,7 @@
     const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
     rawForecast.daily.time.forEach((dateStr, idx) => {
-      const d = new Date(dateStr);
+      const d = new Date(dateStr + "T12:00:00");
       const label = idx === 0
         ? `Aujourd'hui (${d.getDate()} ${months[d.getMonth()]})`
         : idx === 1
@@ -676,7 +819,7 @@
         : `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
 
       const btn = document.createElement("button");
-      btn.className = `day-tab ${idx === selectedDay ? "active" : ""}`;
+      btn.className = `chip ${idx === selectedDay ? "selected" : ""}`;
       btn.innerText = label;
       btn.onclick = () => {
         selectedDay = idx;
@@ -742,10 +885,12 @@
     const ssMin = timeToMinutes(sunset);
 
     document.getElementById("ephemerisBar").innerHTML = `
-      <span>🔵 Bleue matin : <strong>${formatMinutes(srMin - 40)} – ${formatMinutes(srMin - 10)}</strong></span>
-      <span>🌅 Lever / Dorée : <strong>${sunrise} – ${formatMinutes(srMin + 60)}</strong></span>
-      <span>🌇 Dorée / Coucher : <strong>${formatMinutes(ssMin - 60)} – ${sunset}</strong></span>
-      <span>🔵 Bleue soir : <strong>${formatMinutes(ssMin + 10)} – ${formatMinutes(ssMin + 40)}</strong></span>
+      <div class="cat-grid">
+        <div>🔵 <strong>Bleue matin :</strong> ${formatMinutes(srMin - 40)} – ${formatMinutes(srMin - 10)}</div>
+        <div>🌅 <strong>Dorée matin :</strong> ${sunrise} – ${formatMinutes(srMin + 60)}</div>
+        <div>🌇 <strong>Dorée soir :</strong> ${formatMinutes(ssMin - 60)} – ${sunset}</div>
+        <div>🔵 <strong>Bleue soir :</strong> ${formatMinutes(ssMin + 10)} – ${formatMinutes(ssMin + 40)}</div>
+      </div>
     `;
 
     let nowHour = new Date().getHours();
@@ -777,24 +922,30 @@
       const isNow = (dayIdx === 0 && hr === nowHour);
 
       const row = document.createElement("div");
-      row.className = `chrono-row ${phase.border} ${isNow ? "now-highlight" : ""}`;
+      row.className = `tool-item ${phase.border} ${isNow ? "now-highlight" : ""}`;
       row.innerHTML = `
-        <div class="chrono-hour">${String(hr).padStart(2, "0")}:00 ${isNow ? '<span class="now-tag">ACTUEL</span>' : ''}</div>
-        <div class="chrono-phase-cell"><span class="phase-pill ${phase.pill}">${phase.label}</span></div>
-        <div class="chrono-weather">${getWeatherIcon(wmo)} ${temp}°C</div>
+        <div class="chrono-top-row">
+          <div class="chrono-hour-group">
+            <span class="chrono-hour">${String(hr).padStart(2, "0")}:00</span>
+            ${isNow ? '<span class="now-tag">ACTUEL</span>' : ''}
+            <span class="phase-pill ${phase.pill}">${phase.label}</span>
+          </div>
+          <span class="score-badge ${scoreClass}" title="Indice potentiel photo">${score}%</span>
+        </div>
+
+        <div class="chrono-mid-row">
+          <span class="chrono-weather">${getWeatherIcon(wmo)} ${temp}°C</span>
+          <span class="chrono-metrics">💨 ${wind}/${gust} km/h • 💧 ${hum}% ${precip > 0 ? `• 🌧️ ${precip} mm` : ""}</span>
+        </div>
+
         <div class="chrono-clouds">
-          <span>Nuages : Bas ${cLow}% • Moy ${cMid}% • Haut ${cHigh}%</span>
+          <span>Nuages : Bas ${cLow}% • Moyens ${cMid}% • Hauts ${cHigh}%</span>
           <div class="cloud-bars">
-            <div class="c-bar-wrap" title="Nuages bas ${cLow}%"><div class="c-bar-fill" style="width:${cLow}%; background:#64748b;"></div></div>
-            <div class="c-bar-wrap" title="Nuages moyens ${cMid}%"><div class="c-bar-fill" style="width:${cMid}%; background:#0284c7;"></div></div>
-            <div class="c-bar-wrap" title="Nuages hauts ${cHigh}%"><div class="c-bar-fill" style="width:${cHigh}%; background:#0055a5;"></div></div>
+            <div class="c-bar-wrap" title="Nuages bas ${cLow}%"><div class="c-bar-fill c-low" style="width:${cLow}%;"></div></div>
+            <div class="c-bar-wrap" title="Nuages moyens ${cMid}%"><div class="c-bar-fill c-mid" style="width:${cMid}%;"></div></div>
+            <div class="c-bar-wrap" title="Nuages hauts ${cHigh}%"><div class="c-bar-fill c-high" style="width:${cHigh}%;"></div></div>
           </div>
         </div>
-        <div class="chrono-metrics">
-          💨 ${wind} / 🌪️ ${gust} km/h<br>
-          💧 ${hum}% ${precip > 0 ? `• 🌧️ ${precip} mm` : ""}
-        </div>
-        <div class="score-badge ${scoreClass}" title="Indice potentiel photo">${score}%</div>
       `;
       listEl.appendChild(row);
     }
@@ -808,7 +959,7 @@
     deferredInstallPrompt = e;
     const installBtn = document.getElementById("btnInstallPwa");
     if (installBtn && !window.matchMedia("(display-mode: standalone)").matches) {
-      installBtn.style.display = "inline-block";
+      installBtn.style.display = "inline-flex";
     }
   });
 
