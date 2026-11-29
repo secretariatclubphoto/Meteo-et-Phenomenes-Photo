@@ -6,7 +6,7 @@
   <title>Météo & Phénomènes Photo - Photo Club Image 2000</title>
 
   <!-- CONFIGURATION PWA & MOBILE -->
-  <meta name="theme-color" content="#0055a5">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
   <meta name="description" content="Prévisions météo, pollution lumineuse et 80 phénomènes photo pour les membres du Photo Club Image 2000.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,319 +16,441 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>">
   <link rel="apple-touch-icon" href="./icon-192.png">
 
-  <!-- Importation exclusive de la police Oswald -->
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* RÈGLES STRICTES DE CHARTE GRAPHIQUE */
-    * {
+    /* 1. PALETTE & 3 THÈMES DYNAMIQUES VIA VARIABLES CSS */
+    :root {
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-input: #0e1015;
+      --accent: #f59e0b;
+      --accent-contrast: #111827;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-input: #f1f5f9;
+      --accent: #0055a5;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-input: #070101;
+      --accent: #ef4444;
+      --accent-contrast: #1a0303;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
+    }
+
+    /* 2. TYPOGRAPHIE & RÈGLES TACTILES */
+    *, *::before, *::after {
       box-sizing: border-box;
-      font-family: 'Oswald', sans-serif;
     }
 
     html, body {
-      background-color: #f1f5f9;
       margin: 0;
       padding: 0;
       width: 100%;
       max-width: 100%;
+      min-height: 100dvh;
       overflow-x: hidden;
-      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
       -webkit-text-size-adjust: 100%;
-      padding-top: env(safe-area-inset-top);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, a, select, input, .chip, .tool-item, .slot-box {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    /* 3. CONTENEUR PRINCIPAL & MISE EN PAGE RESPONSIVE */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
       padding-bottom: env(safe-area-inset-bottom);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Conteneur principal collé au body, pleine largeur, arrondi 12px, liseré bleu à gauche */
-    .main-container {
-      width: 100%;
-      margin: 0;
-      padding: 16px 20px;
-      background-color: #ffffff;
-      border-radius: 12px;
-      border-left: 8px solid #0055a5;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    }
+    @media (min-width: 561px) {
+      body {
+        padding: 14px;
+      }
 
-    /* En-tête du club */
-    .club-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
-    }
-
-    .club-title {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #0055a5;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    .club-subtitle {
-      font-size: 0.95rem;
-      color: #64748b;
-      font-weight: 400;
-      margin-top: 2px;
-    }
-
-    .header-nav-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Boutons d'accès vers DeciVisu.html et Chrono.html */
-    .btn-nav-Chrono,
-    .btn-nav-DeciVisu {
-      background-color: #0055a5;
-      color: #ffffff;
-      border: 1px solid #0055a5;
-      border-radius: 6px;
-      padding: 8px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-nav-Chrono:hover,
-    .btn-nav-DeciVisu:hover {
-      background-color: #003d7a;
-    }
-
-    /* Bouton d'installation native PWA (masqué par défaut) */
-    .btn-install-pwa {
-      display: none;
-      background-color: #0f766e;
-      color: #ffffff;
-      border: 1px solid #0f766e;
-      border-radius: 6px;
-      padding: 8px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-install-pwa:hover {
-      background-color: #115e59;
-    }
-
-    /* BANDEAU 1 : LOCALISATION */
-    .banner-location {
-      background-color: #f1f5f9;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .loc-single-row {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 8px;
-      align-items: center;
-      width: 100%;
-    }
-
-    @media (max-width: 900px) {
-      .loc-single-row {
-        flex-wrap: wrap;
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       }
     }
 
-    .btn-action {
+    /* 4. BARRE SUPÉRIEURE COLLANTE (.top-bar) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .top-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title-wrap {
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-install {
+      display: none;
       background-color: #0055a5;
       color: #ffffff;
       border: none;
-      border-radius: 6px;
-      padding: 8px 12px;
-      min-height: 42px;
-      font-size: 0.92rem;
-      font-weight: 500;
+      border-radius: 99px;
+      padding: 6px 14px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
-      text-transform: uppercase;
       white-space: nowrap;
       flex-shrink: 0;
-      touch-action: manipulation;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+    }
+
+    .btn-install:hover {
+      background-color: #004180;
+    }
+
+    .theme-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-box);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .theme-switch {
+        width: 100%;
+      }
+      .theme-btn {
+        flex: 1;
+      }
+    }
+
+    /* CORPS PRINCIPAL */
+    .shell-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* 5. COMPOSANTS D'INTERFACE (.field, .stat-box, .tool-item, .btn-action, .chip) */
+    .field {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid,
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-ctrl,
+    .select-ctrl {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-action {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease, opacity 0.15s ease;
     }
 
     .btn-action:hover {
-      background-color: #003d7a;
+      opacity: 0.92;
     }
 
     .btn-secondary {
-      background-color: #334155;
-    }
-
-    .btn-secondary:hover {
-      background-color: #1e293b;
-    }
-
-    .loc-input-gps {
-      flex: 1 1 180px;
-      min-width: 150px;
-      min-height: 42px;
-      padding: 8px 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      background-color: #ffffff;
-      color: #1e293b;
-    }
-
-    .loc-select-spot {
-      flex: 1.4 1 240px;
-      min-width: 180px;
-      min-height: 42px;
-      padding: 8px 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      background-color: #ffffff;
-      color: #1e293b;
-    }
-
-    .loc-status {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: #0055a5;
       width: 100%;
-      margin-top: 8px;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
-      gap: 8px;
-      line-height: 1.35;
+    }
+
+    .chip {
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 12px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stat-box {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-box.primary {
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
     }
 
     /* BADGE POLLUTION LUMINEUSE (ÉCHELLE DE BORTLE) */
     .bortle-badge {
       display: inline-block;
       padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid transparent;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 4px;
+      border: 1px solid var(--border);
     }
-    .bortle-good { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
-    .bortle-mod  { background-color: #fef3c7; color: #b45309; border-color: #fcd34d; }
-    .bortle-high { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .bortle-good { background: var(--sharp-soft); color: var(--sharp); border-color: var(--sharp); }
+    .bortle-mod  { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .bortle-high { background: rgba(239, 68, 68, 0.16); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
 
-    /* BANDEAU 2 : PRÉVISIONS 2 JOURS + BOUTONS NAVIGATION SUR 5 JOURS */
-    .forecast-section {
-      margin-bottom: 16px;
-    }
-
-    .forecast-nav-bar {
-      display: flex;
-      justify-content: space-between;
+    /* NAVIGATION & CARTES PRÉVISIONS 2 JOURS SUR 5 */
+    .forecast-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 10px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
+      gap: 8px;
     }
 
     .forecast-page-info {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #0055a5;
-      text-transform: uppercase;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
       text-align: center;
-    }
-
-    .btn-forecast-nav {
-      background-color: #0055a5;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 14px;
-      min-height: 38px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s, opacity 0.2s;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-forecast-nav:hover:not(:disabled) {
-      background-color: #003d7a;
-    }
-
-    .btn-forecast-nav:disabled {
-      background-color: #cbd5e1;
-      color: #64748b;
-      cursor: not-allowed;
-      opacity: 0.75;
-    }
-
-    .banner-forecast {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      padding: 0 4px;
     }
 
     .day-card {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 13px;
       padding: 10px;
-      transition: all 0.2s;
-      position: relative;
-      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .day-card.day-selected {
-      background: #f0f7ff;
-      border: 2px solid #0055a5;
-      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.15);
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
     }
 
     .day-name {
+      font-size: 0.92rem;
       font-weight: 700;
-      font-size: 1.05rem;
-      color: #0055a5;
-      text-transform: uppercase;
+      color: var(--text-main);
       text-align: center;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
     }
 
     .sun-times {
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
-      background: #fffbeb;
-      padding: 4px 10px;
-      border-radius: 4px;
-      margin-bottom: 8px;
-      color: #b45309;
-      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 600;
     }
 
-    /* Grille 2x2 pour Matin (Lever), Après-midi, Soirée (Coucher), Nuit */
     .periods-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -336,297 +458,200 @@
     }
 
     .slot-box {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 6px 4px;
-      min-height: 58px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      min-height: 62px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.15s ease;
-      touch-action: manipulation;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      transition: all 0.15s ease;
     }
 
     .slot-box:hover {
-      border-color: #0055a5;
-      background: #eff6ff;
+      border-color: var(--accent);
     }
 
     .slot-box.slot-active {
-      background: #0055a5;
-      color: #ffffff;
-      border-color: #0055a5;
-      box-shadow: 0 2px 5px rgba(0, 85, 165, 0.3);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
     }
 
     .slot-title {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
+      font-weight: 700;
       text-transform: uppercase;
-      font-weight: 600;
-      color: #64748b;
-      display: block;
+      color: var(--text-muted);
     }
 
     .slot-box.slot-active .slot-title {
-      color: #dbeafe;
+      color: var(--accent-contrast);
+      opacity: 0.85;
     }
 
     .slot-main {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       margin: 2px 0;
     }
 
     .slot-details {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       line-height: 1.25;
-      color: #475569;
-      font-weight: 400;
+      color: var(--text-muted);
     }
 
     .slot-box.slot-active .slot-details {
-      color: #f1f5f9;
+      color: var(--accent-contrast);
+      opacity: 0.9;
     }
 
-    /* BARRE DE FILTRES AVANCÉE */
-    .filter-bar {
+    /* SLIDER PROBABILITÉ */
+    .slider-wrap {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-
-    .filter-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-filter {
-      background-color: #ffffff;
-      color: #334155;
-      border: 1px solid #94a3b8;
-      border-radius: 20px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
       padding: 6px 12px;
-      min-height: 36px;
-      font-size: 0.85rem;
-      font-weight: 500;
+      min-height: 42px;
+    }
+
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
       cursor: pointer;
-      transition: all 0.15s;
-      touch-action: manipulation;
     }
 
-    .btn-filter:hover {
-      border-color: #0055a5;
-      color: #0055a5;
-    }
-
-    .btn-filter.active-filter {
-      background-color: #0055a5;
-      color: #ffffff;
-      border-color: #0055a5;
-    }
-
-    .btn-calendar {
-      background-color: #0f766e;
-      color: #ffffff;
-      border: 1px solid #0f766e;
-      border-radius: 20px;
-      padding: 6px 14px;
-      min-height: 36px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s;
-      touch-action: manipulation;
-    }
-
-    .btn-calendar:hover {
-      background-color: #115e59;
-    }
-
-    .slider-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #ffffff;
-      padding: 5px 12px;
-      min-height: 36px;
-      border-radius: 20px;
-      border: 1px solid #cbd5e1;
-      font-size: 0.85rem;
-    }
-
-    .search-input {
-      padding: 7px 12px;
-      min-height: 38px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      background-color: #ffffff;
-      color: #1e293b;
-      min-width: 210px;
-    }
-
-    /* PETITE NOTE DISCRÈTE SUR LES PHÉNOMÈNES MASQUÉS PAR LA RÉGION */
-    .region-masked-note {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background-color: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 6px;
-      padding: 8px 12px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      color: #475569;
-    }
-
-    .btn-toggle-masked {
-      background: none;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 4px 10px;
-      min-height: 32px;
-      font-size: 0.8rem;
-      color: #0055a5;
-      cursor: pointer;
-      font-weight: 500;
-      touch-action: manipulation;
-    }
-
-    .btn-toggle-masked:hover {
-      background-color: #eff6ff;
-      border-color: #0055a5;
-    }
-
-    /* THÈMES & GRILLE DES PHÉNOMÈNES */
+    /* THÈMES & ITEMS PHÉNOMÈNES (.tool-item) */
     .theme-section {
-      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     .theme-header {
-      background-color: #0055a5;
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    .phenomena-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 10px;
+    .phenomena-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .phenom-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #94a3b8;
-      border-radius: 6px;
+    .tool-item {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
       min-height: 54px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: all 0.15s ease;
-      touch-action: manipulation;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .phenom-card:hover {
-      background: #f8fafc;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-      transform: translateX(2px);
+    .tool-item:hover {
+      border-color: var(--accent);
+    }
+
+    .tool-item.high-prob {
+      border-color: var(--sharp);
     }
 
     .phenom-info {
-      padding-right: 8px;
       min-width: 0;
+      flex: 1;
     }
 
     .phenom-id {
-      font-size: 0.75rem;
-      color: #64748b;
-      font-weight: 600;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
     }
 
     .phenom-name {
-      font-size: 0.98rem;
-      font-weight: 500;
-      color: #1e293b;
-      line-height: 1.25;
-      word-wrap: break-word;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
     }
 
     .badge-unpredictable {
       display: inline-block;
-      font-size: 0.72rem;
-      background: #f1f5f9;
-      color: #475569;
-      padding: 1px 6px;
-      border-radius: 4px;
+      font-size: 0.7rem;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
       margin-top: 4px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
     }
 
     .badge-dates {
       display: block;
-      font-size: 0.75rem;
-      background: #eff6ff;
-      color: #0055a5;
-      padding: 2px 6px;
-      border-radius: 4px;
+      font-size: 0.73rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
       margin-top: 4px;
-      border: 1px solid #bfdbfe;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .prob-badge {
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      min-width: 54px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      min-width: 52px;
       text-align: center;
       flex-shrink: 0;
+      border: 1px solid var(--border);
     }
 
-    /* Couleurs selon probabilité */
-    .prob-high { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .border-high { border-left-color: #16a34a !important; }
+    .prob-high {
+      background: var(--sharp-soft);
+      color: var(--sharp);
+      border-color: var(--sharp);
+    }
 
-    .prob-med { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .border-med { border-left-color: #d97706 !important; }
+    .prob-med {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
 
-    .prob-low { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .border-low { border-left-color: #94a3b8 !important; }
+    .prob-low {
+      background: var(--bg-input);
+      color: var(--text-muted);
+    }
 
-    /* FENÊTRE MODALE */
+    /* MODALES */
     .modal-overlay {
       display: none;
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 23, 42, 0.65);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
       z-index: 1000;
       justify-content: center;
       align-items: center;
@@ -634,69 +659,71 @@
     }
 
     .modal-content {
-      background: #ffffff;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
       width: 100%;
-      max-width: 680px;
-      border-radius: 12px;
-      border-left: 8px solid #0055a5;
-      padding: 20px 24px;
-      max-height: 92vh;
-      max-height: 92dvh;
+      max-width: 540px;
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 90dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       position: relative;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     }
 
     .modal-close {
       position: absolute;
       top: 10px;
-      right: 12px;
+      right: 10px;
       width: 40px;
       height: 40px;
-      font-size: 1.8rem;
-      line-height: 1;
+      border-radius: 99px;
+      font-size: 1.5rem;
       font-weight: 700;
-      color: #64748b;
+      color: var(--text-muted);
+      background: var(--bg-box);
+      border: 1px solid var(--border);
       cursor: pointer;
-      border: none;
-      background: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: manipulation;
     }
 
     .modal-close:hover {
-      color: #0055a5;
-    }
-
-    .modal-title {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #0055a5;
-      margin: 0 0 6px 0;
-      padding-right: 36px;
-      line-height: 1.25;
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .modal-theme {
-      font-size: 0.85rem;
-      color: #64748b;
+      font-size: 0.75rem;
+      color: var(--text-muted);
       text-transform: uppercase;
-      margin-bottom: 10px;
-      padding-right: 36px;
+      font-weight: 700;
+      padding-right: 42px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+      padding-right: 42px;
+      line-height: 1.25;
     }
 
     .modal-photo-wrapper {
       width: 100%;
-      height: 210px;
-      border-radius: 8px;
+      height: 180px;
+      border-radius: 12px;
       overflow: hidden;
-      margin-bottom: 14px;
-      background: #e2e8f0;
+      background: var(--bg-input);
       position: relative;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
     }
 
     .modal-photo-wrapper img {
@@ -706,51 +733,55 @@
       display: block;
     }
 
+    body.theme-night .modal-photo-wrapper img {
+      filter: sepia(100%) hue-rotate(-50deg) saturate(350%) brightness(0.65);
+    }
+
     .modal-photo-caption {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
-      color: #ffffff;
-      font-size: 0.78rem;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: #f3f4f6;
+      font-size: 0.72rem;
       padding: 12px 10px 5px 10px;
       text-align: right;
     }
 
     .modal-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
     }
 
     .modal-box h4 {
       margin: 0 0 6px 0;
-      font-size: 1rem;
-      color: #0055a5;
+      font-size: 0.82rem;
+      color: var(--accent);
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
     .modal-box p {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       line-height: 1.45;
-      color: #334155;
-      font-weight: 300;
+      color: var(--text-main);
     }
 
     .checklist-conditions {
       list-style: none;
       padding: 0;
       margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .checklist-conditions li {
-      font-size: 0.95rem;
-      padding: 4px 0;
-      color: #1e293b;
+      font-size: 0.86rem;
       display: flex;
       align-items: flex-start;
       gap: 8px;
@@ -758,214 +789,100 @@
     }
 
     .cond-met {
-      font-weight: 500;
-      color: #15803d;
+      font-weight: 600;
+      color: var(--sharp);
     }
 
     .cond-unmet {
-      font-weight: 300;
-      color: #64748b;
+      color: var(--text-muted);
     }
 
-    /* TABLEAU DU CALENDRIER GLOBAL */
-    .table-responsive {
+    /* TABLEAUX DÉFILANTS (.table-wrap / table.matrix) */
+    .table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-box);
     }
 
-    .cal-table {
+    table.matrix {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
     }
 
-    .cal-table th {
-      background-color: #0055a5;
-      color: #ffffff;
+    table.matrix th {
+      background: var(--bg-bar);
+      color: var(--accent);
       text-align: left;
-      padding: 8px 10px;
-      font-weight: 600;
+      padding: 9px 10px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
     }
 
-    .cal-table td {
+    table.matrix td {
       padding: 8px 10px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
       vertical-align: top;
+      color: var(--text-main);
     }
 
-    .cal-row {
+    table.matrix tr {
       cursor: pointer;
-      transition: background 0.15s;
     }
 
-    .cal-row:hover {
-      background-color: #eff6ff;
+    table.matrix tr:hover td {
+      background: var(--accent-soft);
     }
 
     .club-footer {
-      margin-top: 20px;
+      margin-top: 8px;
       padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--border);
       text-align: center;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-
-    /* OPTIMISATION 100% SMARTPHONE (< 640px) */
-    @media (max-width: 640px) {
-      .main-container {
-        padding: 12px;
-        border-left-width: 5px;
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      .club-title {
-        font-size: 1.25rem;
-      }
-
-      .club-subtitle {
-        font-size: 0.85rem;
-      }
-
-      .header-nav-group {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-
-      .btn-install-pwa {
-        grid-column: span 2;
-        width: 100%;
-        text-align: center;
-      }
-
-      .btn-nav-Chrono,
-      .btn-nav-DeciVisu {
-        width: 100%;
-        text-align: center;
-        padding: 8px 8px;
-        font-size: 0.84rem;
-      }
-
-      .banner-location {
-        padding: 10px;
-      }
-
-      .loc-single-row > * {
-        width: 100%;
-        flex: 1 1 100%;
-        min-width: 0;
-      }
-
-      /* 16px évite le zoom automatique iOS Safari au focus */
-      .loc-input-gps,
-      .loc-select-spot,
-      .search-input {
-        font-size: 16px;
-        min-width: 0;
-        width: 100%;
-      }
-
-      .forecast-nav-bar {
-        padding: 8px;
-        gap: 6px;
-      }
-
-      .btn-forecast-nav {
-        padding: 7px 10px;
-        font-size: 0.8rem;
-      }
-
-      .forecast-page-info {
-        font-size: 0.84rem;
-      }
-
-      .banner-forecast {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px;
-      }
-
-      .filter-controls {
-        width: 100%;
-      }
-
-      .slider-group {
-        flex: 1 1 100%;
-        justify-content: space-between;
-      }
-
-      .slider-group input[type="range"] {
-        flex: 1;
-      }
-
-      .theme-header {
-        font-size: 1.02rem;
-        padding: 8px 10px;
-      }
-
-      .phenomena-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .modal-overlay {
-        padding: 8px;
-      }
-
-      .modal-content {
-        padding: 16px 14px;
-        border-left-width: 5px;
-        border-radius: 10px;
-      }
-
-      .modal-title {
-        font-size: 1.2rem;
-      }
-
-      .modal-photo-wrapper {
-        height: 170px;
-      }
-
-      .cal-table th,
-      .cal-table td {
-        padding: 7px 6px;
-        font-size: 0.84rem;
-      }
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
 
-<div class="main-container">
-  <!-- EN-TÊTE -->
-  <div class="club-header">
-    <div>
-      <h1 class="club-title">Photo Club Image 2000 — Prévisions Phénomènes Photo</h1>
-      <div class="club-subtitle">Complexe Sportif et Culturel d'Airbus Helicopters • Analyse Météo, Pollution Lumineuse & Optique (80 Phénomènes)</div>
+<div class="app-shell">
+  <!-- BARRE SUPÉRIEURE COLLANTE (.top-bar) -->
+  <header class="top-bar">
+    <div class="top-bar-header">
+      <div class="app-title-wrap">
+        <h1 class="app-title">🌤️ Météo Photo • Image 2000</h1>
+        <div class="app-subtitle">80 phénomènes, pollution lumineuse & éphémérides</div>
+      </div>
+      <button id="btnInstallPwa" class="btn-install" onclick="installPwaApp()">📲 Installer</button>
     </div>
-    <div class="header-nav-group">
-      <button id="btnInstallPwa" class="btn-install-pwa" onclick="installPwaApp()">📲 Installer l'appli</button>
-      <button class="btn-nav-back btn-nav-Chrono" onclick="goToChronoPage()">⏳ Frise Chrono</button>
-      <button class="btn-nav-back btn-nav-DeciVisu" onclick="goToDeciVisuPage()">📊 Grille Décisionnelle</button>
-    </div>
-  </div>
 
-  <!-- BANDEAU 1 : LOCALISATION -->
-  <div class="banner-location">
-    <div class="loc-single-row">
-      <button class="btn-action" onclick="useDeviceGPS()">📍 Ma position GPS</button>
-      <input type="text" id="gpsInput" class="loc-input-gps" placeholder="Ex: 43.4385, 5.2145 (Maps)">
-      <button class="btn-action btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
-      <select id="spotSelect" class="loc-select-spot" onchange="usePresetSpot()">
+    <div class="theme-switch" role="group" aria-label="Sélecteur de thème">
+      <button class="theme-btn" id="themeBtnHighkey" onclick="setTheme('theme-highkey')">☀️ Clair</button>
+      <button class="theme-btn active" id="themeBtnDark" onclick="setTheme('theme-dark')">🌑 Sombre</button>
+      <button class="theme-btn" id="themeBtnNight" onclick="setTheme('theme-night')">🔴 Nuit</button>
+    </div>
+  </header>
+
+  <main class="shell-body">
+    <!-- NAVIGATION ENTRE LES VUES DE L'APPLI -->
+    <div class="row-2">
+      <button class="btn-secondary" onclick="goToChronoPage()">⏳ Frise Chrono 24h</button>
+      <button class="btn-secondary" onclick="goToDeciVisuPage()">📊 Grille Décisionnelle</button>
+    </div>
+
+    <!-- BANDEAU 1 : LOCALISATION -->
+    <section class="field">
+      <div class="field-label">
+        <span>📍 Localisation & Spot Photo</span>
+      </div>
+
+      <button class="btn-action" onclick="useDeviceGPS()">📍 Utiliser ma position GPS</button>
+
+      <select id="spotSelect" class="select-ctrl" onchange="usePresetSpot()">
         <option value="">-- Spots du coin (Provence / Étang / Côte) --</option>
         <option value="43.4475,5.2289">Marignane / Vitrolles (Club Image 2000)</option>
         <option value="43.4735,5.1580">Étang de Berre - Plage du Jaï</option>
@@ -975,63 +892,74 @@
         <option value="43.2089,5.5398">Calanques de Cassis / Cap Canaille</option>
         <option value="44.1739,5.2786">Mont Ventoux (Sommet - Haute altitude)</option>
       </select>
-    </div>
 
-    <div class="loc-status" id="locStatus">
-      Initialisation sur Marignane / Étang de Berre (43.4475, 5.2289)...
-    </div>
-  </div>
-
-  <!-- BANDEAU 2 : PRÉVISIONS 2 JOURS PAR PAGE (SUR 5 JOURS) + BOUTONS JOURS SUIVANTS / PRÉCÉDENTS -->
-  <div class="forecast-section">
-    <div class="forecast-nav-bar">
-      <button class="btn-forecast-nav" id="btnPrevDays" onclick="prevForecastDays()" disabled>⬅️ Jours précédents</button>
-      <span class="forecast-page-info" id="forecastPageInfo">Jours 1 à 2 sur 5</span>
-      <button class="btn-forecast-nav" id="btnNextDays" onclick="nextForecastDays()">Jours suivants ➡️</button>
-    </div>
-    <div class="banner-forecast" id="forecastBanner">
-      <!-- Généré dynamiquement par JS (2 jours affichés à la fois) -->
-    </div>
-  </div>
-
-  <!-- BARRE DE FILTRE AVEC SLIDER %, BOUTONS RAPIDES ET BOUTON CALENDRIER -->
-  <div class="filter-bar">
-    <div>
-      <strong>Créneau actif :</strong> <span id="selectedDayLabel" style="color:#0055a5; font-weight:600;">Chargement instant T...</span>
-    </div>
-
-    <div class="filter-controls">
-      <button class="btn-filter active-filter" id="btnAll" onclick="setQuickFilter('all')">Tous</button>
-      <button class="btn-filter" id="btnUnpred" onclick="setQuickFilter('unpred')">🎲 Imprévisibles</button>
-      <button class="btn-filter" id="btn30" onclick="setQuickFilter('30')">≥ 30%</button>
-      <button class="btn-filter" id="btn70" onclick="setQuickFilter('70')">≥ 70%</button>
-      <button class="btn-calendar" onclick="openCalendarModal()">📅 Calendrier</button>
-
-      <div class="slider-group">
-        <label for="probSlider">Min :</label>
-        <input type="range" id="probSlider" min="0" max="100" value="0" oninput="onSliderChange(this.value)">
-        <strong id="sliderValLabel" style="color:#0055a5; min-width:34px;">0%</strong>
+      <div class="row-2">
+        <input type="text" id="gpsInput" class="input-ctrl" placeholder="43.4385, 5.2145">
+        <button class="btn-secondary" onclick="useManualGPS()">Valider Coordonnées</button>
       </div>
 
-      <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un phénomène..." onkeyup="renderPhenomena()">
+      <div class="stat-box" id="locStatus">
+        Initialisation sur Marignane / Étang de Berre (43.4475, 5.2289)...
+      </div>
+    </section>
+
+    <!-- BANDEAU 2 : PRÉVISIONS 2 JOURS PAR PAGE (SUR 5 JOURS) -->
+    <section class="field">
+      <div class="field-label">
+        <span>📅 Prévisions 5 Jours (2 jours / page)</span>
+      </div>
+
+      <div class="forecast-nav">
+        <button class="btn-secondary" id="btnPrevDays" onclick="prevForecastDays()" disabled>⬅️ Préc.</button>
+        <span class="forecast-page-info" id="forecastPageInfo">Jours 1 à 2 / 5</span>
+        <button class="btn-secondary" id="btnNextDays" onclick="nextForecastDays()">Suiv. ➡️</button>
+      </div>
+
+      <div class="cat-grid" id="forecastBanner">
+        <!-- Généré dynamiquement par JS -->
+      </div>
+
+      <div class="stat-box primary">
+        <strong>Créneau actif :</strong> <span id="selectedDayLabel">Chargement instant T...</span>
+      </div>
+    </section>
+
+    <!-- BARRE DE FILTRES -->
+    <section class="field">
+      <div class="field-label">
+        <span>🎛️ Filtres & Recherche</span>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip selected" id="btnAll" onclick="setQuickFilter('all')">Tous</button>
+        <button class="chip" id="btnUnpred" onclick="setQuickFilter('unpred')">🎲 Imprévisibles</button>
+        <button class="chip" id="btn30" onclick="setQuickFilter('30')">≥ 30%</button>
+        <button class="chip" id="btn70" onclick="setQuickFilter('70')">≥ 70%</button>
+        <button class="chip" onclick="openCalendarModal()">📅 Calendrier</button>
+      </div>
+
+      <div class="slider-wrap">
+        <label for="probSlider" style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">Probabilité min :</label>
+        <input type="range" id="probSlider" min="0" max="100" value="0" oninput="onSliderChange(this.value)">
+        <strong id="sliderValLabel" style="color:var(--accent); min-width:38px; text-align:right;">0%</strong>
+      </div>
+
+      <input type="text" id="searchInput" class="input-ctrl" placeholder="🔍 Rechercher un phénomène (arc-en-ciel, brume...)" onkeyup="renderPhenomena()">
+    </section>
+
+    <!-- NOTE DISCRÈTE SUR LES PHÉNOMÈNES MASQUÉS PAR LA RÉGION -->
+    <div class="stat-box" id="regionMaskedNote" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span id="regionMaskedText">🌍 0 phénomène masqué dû à la région.</span>
+      <button class="chip" id="btnToggleMasked" onclick="toggleShowRegionMasked()">Afficher quand même</button>
     </div>
-  </div>
 
-  <!-- NOTE DISCRÈTE SUR LES PHÉNOMÈNES MASQUÉS PAR LA RÉGION -->
-  <div class="region-masked-note" id="regionMaskedNote">
-    <span id="regionMaskedText">🌍 0 phénomène masqué dû à la région.</span>
-    <button class="btn-toggle-masked" id="btnToggleMasked" onclick="toggleShowRegionMasked()">Afficher quand même</button>
-  </div>
+    <!-- LISTE DES 80 PHÉNOMÈNES PAR THÈMES -->
+    <div id="themesContainer"></div>
 
-  <!-- LISTE DES PHÉNOMÈNES TRIÉS PAR THÈMES -->
-  <div id="themesContainer">
-    <!-- Généré dynamiquement par JS -->
-  </div>
-
-  <!-- PIED DE PAGE -->
-  <div class="club-footer">
-    Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo en temps réel via Open-Meteo.
-  </div>
+    <footer class="club-footer">
+      Application développée pour les membres du <strong>Photo Club Image 2000</strong> • Données météo Open-Meteo.
+    </footer>
+  </main>
 </div>
 
 <!-- MODALE D'EXPLICATION, 4 DATES PRÉCISES, PHOTO, CONDITIONS CHECKBOX ET CONSEILS PHOTO -->
@@ -1040,67 +968,63 @@
     <button class="modal-close" onclick="closeModal()" aria-label="Fermer">&times;</button>
     <div class="modal-theme" id="modalTheme">Thème</div>
     <h2 class="modal-title" id="modalTitle">#00 — Titre du phénomène</h2>
-    <div style="margin-bottom: 12px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
       <span id="modalProbBadge" class="prob-badge prob-high">0%</span>
-      <span id="modalUnpredTag" class="badge-unpredictable" style="display:none; margin-left:8px; font-size:0.85rem;">Phénomène Imprévisible / Opportuniste</span>
+      <span id="modalUnpredTag" class="badge-unpredictable" style="display:none; margin-top:0;">Phénomène Imprévisible / Opportuniste</span>
     </div>
 
     <!-- ENCART SPÉCIAL : 4 PROCHAINES DATES PRÉCISES SI EXISTANTES -->
-    <div class="modal-box" id="modalDatesBox" style="display:none; background:#eff6ff; border-color:#93c5fd;">
-      <h4>📅 Les 4 prochaines dates précises à retenir</h4>
-      <p id="modalDatesText" style="font-weight:500; color:#0055a5;"></p>
+    <div class="stat-box primary" id="modalDatesBox" style="display:none;">
+      <strong style="display:block; margin-bottom:4px;">📅 Les 4 prochaines dates précises à retenir :</strong>
+      <div id="modalDatesText"></div>
     </div>
 
     <!-- PHOTO ILLUSTRATIVE DU PHÉNOMÈNE -->
     <div class="modal-photo-wrapper">
       <img id="modalPhotoImg" src="" alt="Illustration du phénomène">
-      <div class="modal-photo-caption" id="modalPhotoCaption">Aperçu visuel de référence — Photo Club Image 2000</div>
+      <div class="modal-photo-caption" id="modalPhotoCaption">Aperçu visuel — Photo Club Image 2000</div>
     </div>
 
     <!-- CONDITIONS MÉTÉO SOUS FORME DE CASES À COCHER EMOJI -->
     <div class="modal-box">
-      <h4>☑️ Conditions requises pour ce phénomène (Créneau sélectionné)</h4>
-      <ul class="checklist-conditions" id="modalChecklist">
-        <!-- Généré dynamiquement avec ✅ ou ⬜ -->
-      </ul>
+      <h4>☑️ Conditions requises (Créneau sélectionné)</h4>
+      <ul class="checklist-conditions" id="modalChecklist"></ul>
     </div>
 
     <div class="modal-box">
-      <h4>🔬 Comment ce pourcentage est déterminé (Analyse Météo)</h4>
-      <p id="modalAlgoText">Explication technique simplifiée...</p>
+      <h4>🔬 Détermination du pourcentage</h4>
+      <p id="modalAlgoText"></p>
     </div>
 
     <div class="modal-box">
-      <h4>📊 Relevés météo & pollution lumineuse sur le spot actif</h4>
-      <p id="modalWeatherData">Température, nuages, vent, humidité, Bortle...</p>
+      <h4>📊 Relevés météo & pollution lumineuse</h4>
+      <p id="modalWeatherData"></p>
     </div>
 
-    <div class="modal-box" style="border-left: 4px solid #0055a5;">
+    <div class="modal-box" style="border-color: var(--accent);">
       <h4>📷 Conseils Photo — Photo Club Image 2000</h4>
-      <p id="modalPhotoTips">Réglages recommandés, objectif, filtres...</p>
+      <p id="modalPhotoTips"></p>
     </div>
   </div>
 </div>
 
 <!-- MODALE DÉDIÉE AU CALENDRIER GLOBAL DES PHÉNOMÈNES DATÉS -->
 <div class="modal-overlay" id="calendarModal" onclick="closeCalendarModalOnBg(event)">
-  <div class="modal-content" style="max-width: 780px;">
+  <div class="modal-content">
     <button class="modal-close" onclick="closeCalendarModal()" aria-label="Fermer">&times;</button>
-    <div class="modal-theme">Photo Club Image 2000 • Éphémérides & Événements Astronomiques</div>
-    <h2 class="modal-title">📅 Calendrier des Phénomènes à Dates Précises</h2>
-    <p style="font-size:0.9rem; color:#475569; margin-top:0;">Cliquez sur un événement pour ouvrir sa fiche détaillée, les conditions météo et les conseils photo.</p>
-    <div class="table-responsive">
-      <table class="cal-table">
+    <div class="modal-theme">Photo Club Image 2000 • Éphémérides</div>
+    <h2 class="modal-title">📅 Calendrier des Phénomènes Datés</h2>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">Touchez une ligne pour ouvrir la fiche détaillée, les conditions météo et les conseils photo.</p>
+    <div class="table-wrap">
+      <table class="matrix">
         <thead>
           <tr>
-            <th style="width: 130px;">Date</th>
+            <th style="width: 115px;">Date</th>
             <th>Phénomène</th>
-            <th>Détails & Observation</th>
+            <th>Détails</th>
           </tr>
         </thead>
-        <tbody id="calendarTableBody">
-          <!-- Généré dynamiquement -->
-        </tbody>
+        <tbody id="calendarTableBody"></tbody>
       </table>
     </div>
   </div>
@@ -1109,8 +1033,47 @@
 <script>
   const GAS_DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzdLt-j_Z-sPfCiuf9Tdo4-bEu-vxkuSpHPOEzpfQMPxbvC15viOnplycHHao-gYybCGg/exec";
   const STORAGE_KEY = "pc_i2k_active_spot";
+  const THEME_STORAGE_KEY = "pc_i2k_meteo_theme";
 
-  // Navigation unifiée entre les pages (GitHub Pages ou Google Apps Script)
+  // GESTION DES 3 THÈMES DYNAMIQUES
+  function setTheme(themeName) {
+    document.body.classList.remove("theme-highkey", "theme-night");
+    document.querySelectorAll(".theme-btn").forEach(btn => btn.classList.remove("active"));
+
+    let metaColor = "#090b0f";
+    if (themeName === "theme-highkey") {
+      document.body.classList.add("theme-highkey");
+      document.getElementById("themeBtnHighkey").classList.add("active");
+      metaColor = "#ffffff";
+    } else if (themeName === "theme-night") {
+      document.body.classList.add("theme-night");
+      document.getElementById("themeBtnNight").classList.add("active");
+      metaColor = "#160303";
+    } else {
+      document.getElementById("themeBtnDark").classList.add("active");
+      themeName = "theme-dark";
+    }
+
+    const metaTag = document.getElementById("metaThemeColor");
+    if (metaTag) metaTag.setAttribute("content", metaColor);
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, themeName);
+    } catch (e) {}
+  }
+
+  function loadSavedTheme() {
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "theme-highkey" || savedTheme === "theme-night" || savedTheme === "theme-dark") {
+        setTheme(savedTheme);
+        return;
+      }
+    } catch (e) {}
+    setTheme("theme-dark");
+  }
+
+  // NAVIGATION ENTRE LES PAGES
   function navigateToGasPage(pageName) {
     const targetFile = pageName.toLowerCase() === "index" ? "./index.html" : "./" + pageName + ".html";
     if (typeof google !== "undefined" && google.script && google.script.run) {
@@ -1138,7 +1101,7 @@
     navigateToGasPage("DeciVisu");
   }
 
-  // État global
+  // ÉTAT GLOBAL
   let currentLat = 43.4475;
   let currentLon = 5.2289;
   let currentLocationName = "Marignane / Vitrolles (Club Image 2000)";
@@ -1150,7 +1113,7 @@
   let initialInstantSlotIndex = 0;
   let loadedLocalTimeStr = "";
 
-  // États des filtres
+  // ÉTATS DES FILTRES
   let minProbFilter = 0;
   let onlyUnpredFilter = false;
   let showRegionMasked = false;
@@ -1176,7 +1139,7 @@
     } catch (e) {}
   }
 
-  // CALCUL DE LA DISTANCE GÉOGRAPHIQUE (KM) POUR ÉVALUATION POLLUTION LUMINEUSE
+  // DISTANCE GÉOGRAPHIQUE (KM) POUR POLLUTION LUMINEUSE
   function getDistanceKm(lat1, lon1, lat2, lon2) {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -1187,7 +1150,7 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // ESTIMATION DE L'INDICE DE POLLUTION LUMINEUSE (ÉCHELLE DE BORTLE) SELON COORDONNÉES GPS
+  // ÉCHELLE DE BORTLE SELON COORDONNÉES GPS
   function estimateLightPollution(lat, lon) {
     const urbanCenters = [
       { name: "Paris", lat: 48.8566, lon: 2.3522, radius: 45, maxBortle: 9 },
@@ -1243,14 +1206,10 @@
     }
   }
 
-  // VÉRIFICATION SI UN PHÉNOMÈNE EST PHYSIQUEMENT POSSIBLE DANS LA RÉGION ACTUELLE
+  // COHÉRENCE GÉOGRAPHIQUE
   function isPhenomenonPossibleAtLocation(num, lat, lon) {
-    if (num === "05") {
-      return Math.abs(lat) >= 60;
-    }
-    if (num === "18") {
-      return (lat >= -21 && lat <= -14 && lon >= 135 && lon <= 143);
-    }
+    if (num === "05") return Math.abs(lat) >= 60;
+    if (num === "18") return (lat >= -21 && lat <= -14 && lon >= 135 && lon <= 143);
     if (num === "76") {
       const inFranceMetro = (lat >= 41 && lat <= 51.5 && lon >= -5.5 && lon <= 9.8);
       return !inFranceMetro;
@@ -1289,7 +1248,6 @@
       { date: "2027-08-02", label: "2 août 2027 (Nouvelle Lune — Arche complète)" }
     ],
     "46": [
-      { date: "2026-11-24", label: "24 novembre 2026 (Pleine Lune du Castor)" },
       { date: "2026-12-24", label: "24 décembre 2026 (Superlune froide de décembre)" },
       { date: "2027-01-22", label: "22 janvier 2027 (Pleine Lune du Loup)" },
       { date: "2027-02-20", label: "20 février 2027 (Pleine Lune des Neiges)" },
@@ -1331,7 +1289,7 @@
     return chosen.map(ev => ev.label);
   }
 
-  // PHOTOS ILLUSTRATIVES PAR THÈME ET PAR PHÉNOMÈNE SPÉCIFIQUE
+  // PHOTOS ILLUSTRATIVES
   const THEME_IMAGES = {
     1: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
     2: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=800&q=80",
@@ -1370,7 +1328,7 @@
   const THEMES_DATA = [
     {
       id: 1,
-      title: "1. Lumière Solaire & Heures Magiques (10 phénomènes)",
+      title: "1. Lumière Solaire & Heures Magiques (10)",
       items: [
         { num: "02", name: "Coucher et lever de soleil flamboyants", unpred: false,
           algo: "Calculé selon la couverture nuageuse haute/moyenne (idéal entre 30% et 75% pour accrocher la lumière) combinée à un ciel dégagé à l'horizon (nuages bas < 30%).",
@@ -1406,7 +1364,7 @@
     },
     {
       id: 2,
-      title: "2. Nuages & Dynamique Atmosphérique (12 phénomènes)",
+      title: "2. Nuages & Dynamique Atmosphérique (12)",
       items: [
         { num: "13", name: "Nuages lenticulaires", unpred: false,
           algo: "Se forment lorsque des vents forts en altitude (> 35 km/h) franchissent un relief (Sainte-Victoire, Alpilles, Ventoux) avec une humidité modérée.",
@@ -1448,7 +1406,7 @@
     },
     {
       id: 3,
-      title: "3. Optique Atmosphérique & Halos (12 phénomènes)",
+      title: "3. Optique Atmosphérique & Halos (12)",
       items: [
         { num: "01", name: "Arc-en-ciel simple et double", unpred: true,
           algo: "Calculé sur l'alternance d'averses de pluie et d'éclaircies (nuages fragmentés + pluie prévue) avec un soleil bas (< 42° de hauteur).",
@@ -1490,7 +1448,7 @@
     },
     {
       id: 4,
-      title: "4. Brumes, Brouillards & Rosée (8 phénomènes)",
+      title: "4. Brumes, Brouillards & Rosée (8)",
       items: [
         { num: "27", name: "Mer de nuages", unpred: false,
           algo: "Favorisée par une forte humidité au sol (> 85%), un vent très faible (< 12 km/h) et un ciel dégagé en altitude (inversion thermique nocturne).",
@@ -1520,7 +1478,7 @@
     },
     {
       id: 5,
-      title: "5. Orages, Foudre & Ciels Menaçants (11 phénomènes)",
+      title: "5. Orages, Foudre & Ciels Menaçants (11)",
       items: [
         { num: "07", name: "Foudre intranuageuse et éclairs ramifiés", unpred: false,
           algo: "Basé directement sur les codes orageux du modèle météo (WMO 95-99) et l'instabilité convective.",
@@ -1559,7 +1517,7 @@
     },
     {
       id: 6,
-      title: "6. Froid, Neige, Glace & Vent / Mer (17 phénomènes)",
+      title: "6. Froid, Neige, Glace & Vent / Mer (17)",
       items: [
         { num: "32", name: "Tempête de neige (Blizzard)", unpred: false,
           algo: "Chutes de neige prévues combinées à des rafales de vent > 50 km/h et des températures négatives.",
@@ -1616,7 +1574,7 @@
     },
     {
       id: 7,
-      title: "7. Ciel Nocturne, Lune & Astronomie (10 phénomènes)",
+      title: "7. Ciel Nocturne, Lune & Astronomie (10)",
       items: [
         { num: "43", name: "Aurores boréales et australes", unpred: false,
           algo: "Dépend de l'activité géomagnétique solaire (indice Kp). En Provence (43°N), nécessite un ciel dégagé (< 25% nuages) et une tempête solaire majeure (Kp ≥ 7).",
@@ -1654,28 +1612,29 @@
 
   // INITIALISATION AU CHARGEMENT
   window.onload = function() {
+    loadSavedTheme();
     loadSavedSpot();
     fetchWeatherData(currentLat, currentLon, currentLocationName);
   };
 
-  // GESTION DES BOUTONS DE FILTRE ET DU SLIDER %
+  // BOUTONS DE FILTRE ET SLIDER %
   function setQuickFilter(mode) {
-    document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active-filter"));
+    document.querySelectorAll(".chip").forEach(b => b.classList.remove("selected"));
 
     if (mode === "all") {
-      document.getElementById("btnAll").classList.add("active-filter");
+      document.getElementById("btnAll").classList.add("selected");
       onlyUnpredFilter = false;
       minProbFilter = 0;
     } else if (mode === "unpred") {
-      document.getElementById("btnUnpred").classList.add("active-filter");
+      document.getElementById("btnUnpred").classList.add("selected");
       onlyUnpredFilter = true;
       minProbFilter = 0;
     } else if (mode === "30") {
-      document.getElementById("btn30").classList.add("active-filter");
+      document.getElementById("btn30").classList.add("selected");
       onlyUnpredFilter = false;
       minProbFilter = 30;
     } else if (mode === "70") {
-      document.getElementById("btn70").classList.add("active-filter");
+      document.getElementById("btn70").classList.add("selected");
       onlyUnpredFilter = false;
       minProbFilter = 70;
     }
@@ -1688,14 +1647,14 @@
   function onSliderChange(val) {
     minProbFilter = parseInt(val, 10);
     document.getElementById("sliderValLabel").innerText = `${minProbFilter}%`;
-    document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active-filter"));
-    if (minProbFilter === 0 && !onlyUnpredFilter) document.getElementById("btnAll").classList.add("active-filter");
-    if (minProbFilter === 30 && !onlyUnpredFilter) document.getElementById("btn30").classList.add("active-filter");
-    if (minProbFilter === 70 && !onlyUnpredFilter) document.getElementById("btn70").classList.add("active-filter");
+    document.querySelectorAll(".chip").forEach(b => b.classList.remove("selected"));
+    if (minProbFilter === 0 && !onlyUnpredFilter) document.getElementById("btnAll").classList.add("selected");
+    if (minProbFilter === 30 && !onlyUnpredFilter) document.getElementById("btn30").classList.add("selected");
+    if (minProbFilter === 70 && !onlyUnpredFilter) document.getElementById("btn70").classList.add("selected");
     renderPhenomena();
   }
 
-  // OUVERTURE & FERMETURE DU CALENDRIER GLOBAL
+  // CALENDRIER GLOBAL
   function openCalendarModal() {
     const tbody = document.getElementById("calendarTableBody");
     tbody.innerHTML = "";
@@ -1732,8 +1691,6 @@
 
     allEvents.forEach(ev => {
       const tr = document.createElement("tr");
-      tr.className = "cal-row";
-      tr.title = "Cliquer pour ouvrir la fiche photo détaillée";
       tr.onclick = () => {
         closeCalendarModal();
         openModal(ev.themeId, ev.num);
@@ -1743,8 +1700,8 @@
       const descPart = parts.length > 1 ? parts.slice(1).join("(").replace(/\)$/, "") : "";
 
       tr.innerHTML = `
-        <td><strong style="color:#0055a5;">${datePart}</strong></td>
-        <td><span style="color:#64748b; font-size:0.8rem;">#${ev.num}</span> <strong>${ev.name}</strong></td>
+        <td><strong style="color:var(--accent);">${datePart}</strong></td>
+        <td><span style="color:var(--text-muted); font-size:0.75rem;">#${ev.num}</span> <strong>${ev.name}</strong></td>
         <td>${descPart}</td>
       `;
       tbody.appendChild(tr);
@@ -1775,10 +1732,10 @@
         const lon = pos.coords.longitude.toFixed(4);
         document.getElementById("gpsInput").value = `${lat}, ${lon}`;
         document.getElementById("spotSelect").value = "";
-        fetchWeatherData(lat, lon, `Position GPS actuelle (${lat}, ${lon})`);
+        fetchWeatherData(lat, lon, `Position GPS (${lat}, ${lon})`);
       },
       () => {
-        status.innerHTML = "⚠️ Accès GPS refusé ou indisponible. Utilisez les coordonnées Maps ou la liste.";
+        status.innerHTML = "⚠️ Accès GPS refusé ou indisponible. Utilisez les coordonnées ou la liste.";
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -1789,13 +1746,13 @@
     const raw = document.getElementById("gpsInput").value.trim();
     const parts = raw.split(/[,;\s]+/);
     if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) {
-      document.getElementById("locStatus").innerHTML = "⚠️ Format invalide. Copiez-collez depuis Google Maps (ex: 43.4475, 5.2289).";
+      document.getElementById("locStatus").innerHTML = "⚠️ Format invalide. Exemple : 43.4475, 5.2289";
       return;
     }
     const lat = parseFloat(parts[0]).toFixed(4);
     const lon = parseFloat(parts[1]).toFixed(4);
     document.getElementById("spotSelect").value = "";
-    fetchWeatherData(lat, lon, `Coordonnées personnalisées (${lat}, ${lon})`);
+    fetchWeatherData(lat, lon, `Coordonnées (${lat}, ${lon})`);
   }
 
   // 3. LOCALISATION VIA LISTE DE SPOTS
@@ -1808,7 +1765,7 @@
     fetchWeatherData(lat, lon, label);
   }
 
-  // RÉCUPÉRATION MÉTÉO (API OPEN-METEO AVEC HEURE LOCALE ACTUELLE POUR INSTANT T)
+  // RÉCUPÉRATION MÉTÉO OPEN-METEO
   async function fetchWeatherData(lat, lon, locName) {
     currentLat = parseFloat(lat);
     currentLon = parseFloat(lon);
@@ -1817,7 +1774,7 @@
     currentLightPollution = estimateLightPollution(currentLat, currentLon);
 
     const status = document.getElementById("locStatus");
-    status.innerHTML = `⏳ Chargement des prévisions météo et astronomiques pour <strong>${locName}</strong>...`;
+    status.innerHTML = `⏳ Chargement météo pour <strong>${locName}</strong>...`;
 
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,weather_code&timezone=auto&forecast_days=5`;
 
@@ -1826,30 +1783,22 @@
       const data = await response.json();
       processWeather(data);
       status.innerHTML = `
-        <span>✅ Spot actif : <strong>${locName}</strong> (Lat: ${lat} | Lon: ${lon}) • Heure locale : <strong>${loadedLocalTimeStr}</strong></span>
-        <span class="bortle-badge ${currentLightPollution.badgeClass}" title="${currentLightPollution.tip}">🌌 Pollution lumineuse : ${currentLightPollution.label}</span>
+        <div>✅ <strong>${locName}</strong> (${lat}, ${lon}) • Heure locale : <strong>${loadedLocalTimeStr}</strong></div>
+        <span class="bortle-badge ${currentLightPollution.badgeClass}" title="${currentLightPollution.tip}">🌌 ${currentLightPollution.label}</span>
       `;
     } catch (error) {
-      status.innerHTML = "❌ Erreur de connexion aux données météo. Vérifiez votre accès internet.";
+      status.innerHTML = "❌ Erreur de connexion aux données météo.";
       console.error(error);
     }
   }
 
-  // DÉTECTION DU CRÉNEAU CORRESPONDANT À L'INSTANT T DU CHARGEMENT
   function detectCurrentSlotIndex(currentHour, sunriseHour, sunsetHour) {
-    if (currentHour >= (sunriseHour - 1) && currentHour <= (sunriseHour + 2)) {
-      return 0;
-    }
-    if (currentHour >= (sunsetHour - 2) && currentHour <= (sunsetHour + 1)) {
-      return 2;
-    }
-    if (currentHour > (sunriseHour + 2) && currentHour < (sunsetHour - 2)) {
-      return 1;
-    }
+    if (currentHour >= (sunriseHour - 1) && currentHour <= (sunriseHour + 2)) return 0;
+    if (currentHour >= (sunsetHour - 2) && currentHour <= (sunsetHour + 1)) return 2;
+    if (currentHour > (sunriseHour + 2) && currentHour < (sunsetHour - 2)) return 1;
     return 3;
   }
 
-  // EXTRACTION D'UN CRÉNEAU HORAIRE CALÉ SUR LE LEVER (MATIN) ET LE COUCHER (SOIRÉE) DU SOLEIL
   function buildSlotData(h, baseIdx, hoursList, slotName) {
     let tempSum = 0, humSum = 0, windSum = 0, gustMax = 0, precipSum = 0;
     let cLowSum = 0, cMidSum = 0, cHighSum = 0, cTotalSum = 0;
@@ -1890,7 +1839,6 @@
     };
   }
 
-  // TRAITEMENT DES DONNÉES SUR 5 JOURS + CALAGE AUTOMATIQUE SUR L'INSTANT T
   function processWeather(data) {
     weatherDays = [];
     const d = data.daily;
@@ -1941,7 +1889,7 @@
         sunset: sunsetTime,
         tempMin: Math.round(d.temperature_2m_min[i]),
         tempMax: Math.round(d.temperature_2m_max[i]),
-        moonPhase: getMoonPhase(new Date(dateStr)),
+        moonPhase: getMoonPhase(new Date(dateStr + "T12:00:00")),
         slots: slots
       });
     }
@@ -1953,7 +1901,7 @@
     renderPhenomena();
   }
 
-  // NAVIGATION 2 JOURS PAR 2 JOURS SUR LES 5 JOURS
+  // PAGINATION 2 JOURS PAR PAGE SUR 5 JOURS
   function prevForecastDays() {
     if (forecastStartIndex > 0) {
       forecastStartIndex = Math.max(0, forecastStartIndex - 2);
@@ -1976,7 +1924,6 @@
     }
   }
 
-  // AFFICHAGE DU BANDEAU 2 (2 JOURS AFFICHÉS x 4 CRÉNEAUX CLIQUABLES)
   function renderForecastBanner() {
     const container = document.getElementById("forecastBanner");
     container.innerHTML = "";
@@ -1994,8 +1941,8 @@
     if (btnNext) btnNext.disabled = (forecastStartIndex + 2 >= totalDays);
     if (pageInfo) {
       pageInfo.innerText = (firstDayNum === lastDayNum)
-        ? `Jour ${firstDayNum} sur ${totalDays}`
-        : `Jours ${firstDayNum} à ${lastDayNum} sur ${totalDays}`;
+        ? `Jour ${firstDayNum} / ${totalDays}`
+        : `Jours ${firstDayNum}–${lastDayNum} / ${totalDays}`;
     }
 
     visibleDays.forEach((day, offsetIdx) => {
@@ -2007,12 +1954,12 @@
       day.slots.forEach((slot, sIdx) => {
         const isActive = (dIdx === selectedDayIndex && sIdx === selectedSlotIndex);
         slotsHtml += `
-          <div class="slot-box ${isActive ? "slot-active" : ""}" onclick="selectSlot(${dIdx}, ${sIdx})" title="Cliquer pour calculer les phénomènes sur : ${day.label} — ${slot.slotName}">
+          <div class="slot-box ${isActive ? "slot-active" : ""}" onclick="selectSlot(${dIdx}, ${sIdx})">
             <span class="slot-title">${slot.slotName}</span>
             <div class="slot-main">${getWeatherIcon(slot.wmo)} ${slot.temp}°C</div>
             <div class="slot-details">
               💧 ${slot.humidity}%<br>
-              💨 ${slot.windMean} / 🌪️ ${slot.gustMax} km/h
+              💨 ${slot.windMean}/${slot.gustMax} km/h
             </div>
           </div>
         `;
@@ -2021,8 +1968,8 @@
       card.innerHTML = `
         <div class="day-name">${day.label}</div>
         <div class="sun-times">
-          <span>🌅 Lever ${day.sunrise}</span>
-          <span>🌇 Coucher ${day.sunset}</span>
+          <span>🌅 ${day.sunrise}</span>
+          <span>🌇 ${day.sunset}</span>
         </div>
         <div class="periods-grid">
           ${slotsHtml}
@@ -2039,7 +1986,6 @@
     document.getElementById("selectedDayLabel").innerText = `${activeDay.label} — ${activeSlot.slotName}${instantBadge}`;
   }
 
-  // SÉLECTION D'UN CRÉNEAU (MATIN / APRÈS-MIDI / SOIRÉE / NUIT)
   function selectSlot(dayIdx, slotIdx) {
     selectedDayIndex = dayIdx;
     selectedSlotIndex = slotIdx;
@@ -2047,13 +1993,12 @@
     renderPhenomena();
   }
 
-  // ÉVALUATION DÉTAILLÉE DES CONDITIONS (POUR LES EMOJIS CASES À COCHER ✅ / ⬜)
   function evaluatePhenomenonConditions(themeId, num, day, slot) {
     const isStorm = slot.wmo >= 95;
     const isRain = slot.precip > 0.5 || (slot.wmo >= 51 && slot.wmo <= 82);
     const isSnow = (slot.wmo >= 71 && slot.wmo <= 77) || slot.wmo === 85 || slot.wmo === 86;
     const isFog = slot.wmo === 45 || slot.wmo === 48;
-    const month = new Date(day.date).getMonth() + 1;
+    const month = new Date(day.date + "T12:00:00").getMonth() + 1;
     const isGoldenSlot = (selectedSlotIndex === 0 || selectedSlotIndex === 2);
     const isNightSlot = (selectedSlotIndex === 2 || selectedSlotIndex === 3);
 
@@ -2113,7 +2058,6 @@
     }
   }
 
-  // MOTEUR DE CALCUL DE PROBABILITÉ DES 80 PHÉNOMÈNES SELON LE CRÉNEAU ACTIF
   function calculateProbability(num, day, slot) {
     const isStorm = slot.wmo >= 95;
     const isRain = slot.precip > 0.5 || (slot.wmo >= 51 && slot.wmo <= 82);
@@ -2121,7 +2065,8 @@
     const isFog = slot.wmo === 45 || slot.wmo === 48;
     const clearHorizon = slot.cloudLow < 30;
     const goodHighMidClouds = (slot.cloudHigh + slot.cloudMid) >= 25 && (slot.cloudHigh + slot.cloudMid) <= 85;
-    const month = new Date(day.date).getMonth() + 1;
+    const dayDate = new Date(day.date + "T12:00:00");
+    const month = dayDate.getMonth() + 1;
     const isGoldenSlot = (selectedSlotIndex === 0 || selectedSlotIndex === 2);
     const isNightSlot = (selectedSlotIndex === 2 || selectedSlotIndex === 3);
 
@@ -2212,8 +2157,8 @@
       case "45": p = (isNightSlot && slot.temp < 0 && slot.cloudTotal < 25 && day.moonPhase > 0.65) ? 78 : 4; break;
       case "46": p = (isNightSlot && day.moonPhase > 0.88 && slot.cloudLow < 30) ? 88 : (day.moonPhase > 0.75 ? 40 : 10); break;
       case "61":
-        const isMeteorPeak = (month === 8 && new Date(day.date).getDate() >= 10 && new Date(day.date).getDate() <= 15) ||
-                             (month === 12 && new Date(day.date).getDate() >= 12 && new Date(day.date).getDate() <= 16);
+        const isMeteorPeak = (month === 8 && dayDate.getDate() >= 10 && dayDate.getDate() <= 15) ||
+                             (month === 12 && dayDate.getDate() >= 12 && dayDate.getDate() <= 16);
         p = (isNightSlot && slot.cloudTotal < 25) ? (isMeteorPeak ? 88 : 28) : 4;
         break;
       case "62": p = (isNightSlot && day.moonPhase > 0.95 && slot.cloudTotal < 25) ? 10 : 0; break;
@@ -2226,7 +2171,7 @@
     return Math.min(99, Math.max(0, Math.round(p)));
   }
 
-  // AFFICHAGE DES 7 THÈMES ET DES CARTES PHÉNOMÈNES (AVEC MASQUAGE RÉGIONAL + NOTE DISCRÈTE)
+  // AFFICHAGE DES 7 THÈMES ET DES CARTES PHÉNOMÈNES (.tool-item)
   function renderPhenomena() {
     const container = document.getElementById("themesContainer");
     const search = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -2246,8 +2191,8 @@
     if (totalRegionImpossible > 0) {
       noteEl.style.display = "flex";
       document.getElementById("regionMaskedText").innerHTML = showRegionMasked
-        ? `🌍 <strong>${totalRegionImpossible} phénomène(s)</strong> hors région actuellement affichés (${currentLocationName}).`
-        : `🌍 <strong>${totalRegionImpossible} phénomène(s) masqué(s)</strong> car physiquement impossibles dans cette région (${currentLocationName}).`;
+        ? `🌍 <strong>${totalRegionImpossible} phénomène(s)</strong> hors région affichés.`
+        : `🌍 <strong>${totalRegionImpossible} phénomène(s) masqué(s)</strong> (impossibles ici).`;
       document.getElementById("btnToggleMasked").innerText = showRegionMasked
         ? "Masquer hors région"
         : "Afficher quand même";
@@ -2280,25 +2225,24 @@
         const singleNextDate = getNextDates(item.num, 1);
 
         let badgeClass = "prob-low";
-        let borderClass = "border-low";
+        let itemHighlight = "";
         if (prob >= 60) {
           badgeClass = "prob-high";
-          borderClass = "border-high";
+          itemHighlight = "high-prob";
         } else if (prob >= 30) {
           badgeClass = "prob-med";
-          borderClass = "border-med";
         }
 
         const datesHtml = singleNextDate
-          ? `<span class="badge-dates">📅 Prochaine date : ${singleNextDate[0]}</span>`
+          ? `<span class="badge-dates">📅 ${singleNextDate[0]}</span>`
           : "";
 
         cardsHtml += `
-          <div class="phenom-card ${borderClass}" onclick="openModal(${theme.id}, '${item.num}')">
+          <div class="tool-item ${itemHighlight}" onclick="openModal(${theme.id}, '${item.num}')">
             <div class="phenom-info">
               <div class="phenom-id">#${item.num}</div>
               <div class="phenom-name">${item.name}</div>
-              ${item.unpred ? '<span class="badge-unpredictable">Imprévisible</span>' : ''}
+              ${item.unpred ? '<span class="badge-unpredictable">🎲 Imprévisible</span>' : ''}
               ${datesHtml}
             </div>
             <div class="prob-badge ${badgeClass}">${prob}%</div>
@@ -2309,20 +2253,20 @@
       section.innerHTML = `
         <div class="theme-header">
           <span>${theme.title}</span>
-          <span style="font-size:0.85rem; font-weight:400; white-space:nowrap;">${filteredItems.length} affiché(s)</span>
+          <span style="font-size:0.78rem; font-weight:600;">${filteredItems.length}</span>
         </div>
-        <div class="phenomena-grid">${cardsHtml}</div>
+        <div class="phenomena-list">${cardsHtml}</div>
       `;
 
       container.appendChild(section);
     });
 
     if (container.innerHTML === "") {
-      container.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">Aucun phénomène ne correspond à vos critères pour <strong>${day.label} — ${slot.slotName}</strong>.</div>`;
+      container.innerHTML = `<div class="stat-box" style="text-align:center; padding:24px;">Aucun phénomène ne correspond à vos critères pour <strong>${day.label} — ${slot.slotName}</strong>.</div>`;
     }
   }
 
-  // OUVERTURE DE LA MODALE DÉTAILLÉE (4 DATES PRÉCISES + PHOTO + CHECKLIST EMOJIS + POLLUTION LUMINEUSE)
+  // MODALE DÉTAILLÉE
   function openModal(themeId, num) {
     const theme = THEMES_DATA.find(t => t.id === themeId);
     const item = theme.items.find(i => i.num === num);
@@ -2334,7 +2278,7 @@
     document.getElementById("modalTitle").innerText = `#${item.num} — ${item.name}`;
 
     const badge = document.getElementById("modalProbBadge");
-    badge.innerText = `${prob}% de probabilité (${slot.slotName})`;
+    badge.innerText = `${prob}% (${slot.slotName})`;
     badge.className = `prob-badge ${prob >= 60 ? 'prob-high' : (prob >= 30 ? 'prob-med' : 'prob-low')}`;
 
     document.getElementById("modalUnpredTag").style.display = item.unpred ? "inline-block" : "none";
@@ -2359,7 +2303,7 @@
       }
     };
     photoEl.src = photoUrl;
-    document.getElementById("modalPhotoCaption").innerText = `Référence visuelle : ${item.name} — Photo Club Image 2000`;
+    document.getElementById("modalPhotoCaption").innerText = `${item.name} — Photo Club Image 2000`;
 
     const conditions = evaluatePhenomenonConditions(themeId, item.num, day, slot);
     const checklistEl = document.getElementById("modalChecklist");
@@ -2373,16 +2317,16 @@
 
     document.getElementById("modalAlgoText").innerText = item.algo;
     document.getElementById("modalPhotoTips").innerText = (themeId === 7)
-      ? `${item.photo} — 💡 Info ciel nocturne sur ce spot (${currentLightPollution.label}) : ${currentLightPollution.tip}`
+      ? `${item.photo} — 💡 Ciel nocturne (${currentLightPollution.label}) : ${currentLightPollution.tip}`
       : item.photo;
 
     document.getElementById("modalWeatherData").innerHTML = `
       <strong>Spot :</strong> ${currentLocationName} • <strong>Créneau :</strong> ${day.label} — ${slot.slotName}<br>
-      <strong>Éphémérides :</strong> Lever du soleil à ${day.sunrise} • Coucher du soleil à ${day.sunset}<br>
-      <strong>Température créneau :</strong> ${slot.temp}°C (Journée : ${day.tempMin}°C à ${day.tempMax}°C) • <strong>Humidité :</strong> ${slot.humidity}%<br>
-      <strong>Vent moyen :</strong> ${slot.windMean} km/h • <strong>Rafales max :</strong> ${slot.gustMax} km/h<br>
+      <strong>Soleil :</strong> Lever ${day.sunrise} • Coucher ${day.sunset}<br>
+      <strong>Température :</strong> ${slot.temp}°C (Jour : ${day.tempMin}°C à ${day.tempMax}°C) • <strong>Humidité :</strong> ${slot.humidity}%<br>
+      <strong>Vent / Rafales :</strong> ${slot.windMean} / ${slot.gustMax} km/h<br>
       <strong>Nuages :</strong> Bas ${slot.cloudLow}% | Moyens ${slot.cloudMid}% | Hauts ${slot.cloudHigh}% • <strong>Pluie :</strong> ${slot.precip} mm • <strong>Lune :</strong> ${Math.round(day.moonPhase * 100)}%<br>
-      <strong>🌌 Pollution lumineuse :</strong> ${currentLightPollution.label} — <em>${currentLightPollution.quality}</em>
+      <strong>🌌 Pollution lumineuse :</strong> ${currentLightPollution.label}
     `;
 
     document.getElementById("phenomModal").style.display = "flex";
@@ -2396,9 +2340,8 @@
     if (e.target.id === "phenomModal") closeModal();
   }
 
-  // UTILITAIRES DATE, ICÔNES & LUNE
   function formatDayLabel(dateStr, index) {
-    const d = new Date(dateStr);
+    const d = new Date(dateStr + "T12:00:00");
     const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
     const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
     if (index === 0) return `Aujourd'hui (${d.getDate()} ${months[d.getMonth()]})`;
@@ -2426,7 +2369,7 @@
     return 1 - Math.abs(age - 0.5) * 2;
   }
 
-  // GESTION DU BOUTON D'INSTALLATION NATIVE ANDROID (WEBAPK)
+  // INSTALLATION NATIVE ANDROID (WEBAPK)
   let deferredInstallPrompt = null;
 
   window.addEventListener("beforeinstallprompt", function(e) {
@@ -2434,7 +2377,7 @@
     deferredInstallPrompt = e;
     const installBtn = document.getElementById("btnInstallPwa");
     if (installBtn && !window.matchMedia("(display-mode: standalone)").matches) {
-      installBtn.style.display = "inline-block";
+      installBtn.style.display = "inline-flex";
     }
   });
 
@@ -2454,13 +2397,11 @@
     if (installBtn) installBtn.style.display = "none";
   });
 
-  // ENREGISTREMENT DU SERVICE WORKER POUR INSTALLATION PWA
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function() {
-      navigator.serviceWorker.register("./sw.js")
-        .catch(function(err) {
-          console.warn("Service Worker non enregistré :", err);
-        });
+      navigator.serviceWorker.register("./sw.js").catch(function(err) {
+        console.warn("Service Worker non enregistré :", err);
+      });
     });
   }
 </script>
