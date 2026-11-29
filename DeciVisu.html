@@ -7,6 +7,7 @@
 
   <!-- CONFIGURATION PWA & MOBILE -->
   <meta name="theme-color" content="#0055a5">
+  <meta name="description" content="Grille décisionnelle terrain Go / Vigilance / No-Go par discipline photographique et réglages conseillés pour les membres du Photo Club Image 2000.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,6 +18,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* RÈGLES STRICTES DE CHARTE GRAPHIQUE */
     * {
       box-sizing: border-box;
       font-family: 'Oswald', sans-serif;
@@ -100,6 +102,28 @@
       background-color: #003d7a;
     }
 
+    /* Bouton d'installation native PWA (masqué par défaut) */
+    .btn-install-pwa {
+      display: none;
+      background-color: #0f766e;
+      color: #ffffff;
+      border: 1px solid #0f766e;
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-install-pwa:hover {
+      background-color: #115e59;
+    }
+
     /* BANDEAU LOCALISATION */
     .banner-location {
       background-color: #f1f5f9;
@@ -137,10 +161,19 @@
       white-space: nowrap;
       flex-shrink: 0;
       touch-action: manipulation;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background-color: #003d7a;
     }
 
     .btn-secondary {
       background-color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #1e293b;
     }
 
     .loc-input-gps,
@@ -353,6 +386,12 @@
         gap: 8px;
       }
 
+      .btn-install-pwa {
+        grid-column: span 2;
+        width: 100%;
+        text-align: center;
+      }
+
       .btn-nav {
         width: 100%;
         text-align: center;
@@ -399,6 +438,7 @@
       <div class="club-subtitle">Aide à la décision Go / Vigilance / No-Go par discipline photographique & réglages conseillés</div>
     </div>
     <div class="header-nav-group">
+      <button id="btnInstallPwa" class="btn-install-pwa" onclick="installPwaApp()">📲 Installer l'appli</button>
       <button class="btn-nav" onclick="navigateToPage('Index')">🏠 80 Phénomènes</button>
       <button class="btn-nav" onclick="navigateToPage('Chrono')">⏳ Frise Chrono</button>
     </div>
@@ -634,7 +674,7 @@
     }
 
     for (let i = 0; i < 5; i++) {
-      const dt = new Date(d.time[i]);
+      const dt = new Date(d.time[i] + "T12:00:00");
       const label = i === 0
         ? `Aujourd'hui (${dt.getDate()} ${months[dt.getMonth()]})`
         : i === 1
@@ -860,6 +900,34 @@
       grid.appendChild(card);
     });
   }
+
+  // GESTION DU BOUTON D'INSTALLATION NATIVE ANDROID (WEBAPK)
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const installBtn = document.getElementById("btnInstallPwa");
+    if (installBtn && !window.matchMedia("(display-mode: standalone)").matches) {
+      installBtn.style.display = "inline-block";
+    }
+  });
+
+  async function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choiceResult = await deferredInstallPrompt.userChoice;
+    if (choiceResult.outcome === "accepted") {
+      document.getElementById("btnInstallPwa").style.display = "none";
+    }
+    deferredInstallPrompt = null;
+  }
+
+  window.addEventListener("appinstalled", function() {
+    deferredInstallPrompt = null;
+    const installBtn = document.getElementById("btnInstallPwa");
+    if (installBtn) installBtn.style.display = "none";
+  });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
